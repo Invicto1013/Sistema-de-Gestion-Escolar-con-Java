@@ -53,7 +53,9 @@ public final class CatalogoHerramientas {
 
     /** Campos que se usan para calcular pero NUNCA se guardan en la base de datos (datos personales o secretos). */
     private static final java.util.Map<String, Set<String>> NO_SE_GUARDAN =
-            java.util.Map.of("retiro-estudiante", Set.of("cedula", "pin", "pinIngresado"));
+            java.util.Map.of("retiro-estudiante", Set.of("cedula", "pin", "pinIngresado"),
+                    "control-visitantes", Set.of("nombre", "documento"),
+                    "protocolo-acoso", Set.of("descripcion"));
 
     public static boolean noSeGuarda(String herramientaId, String campo) {
         return NO_SE_GUARDAN.getOrDefault(herramientaId, Set.of()).contains(campo);
@@ -466,6 +468,365 @@ public final class CatalogoHerramientas {
         l.add(codigo("laboratorio-mac", DIGITAL, "Equipo de laboratorio (MAC)", "Valida la dirección MAC de un equipo de la sala de cómputo.",
                 "AA:BB:CC:DD:EE:FF", "seis pares hexadecimales separados por «:» o «-»", ValidadorLaboratorioInformatica::esDireccionMacValida,
                 roles(PROFESOR, DIRECTOR)));
+
+        // ---------- Nuevas herramientas vinculadas a roles (Académico) ----------
+        l.add(herramienta("tutoria-pares", ACADEMICO, "Tutoría entre pares", "Valida asignaciones de estudiantes mentores y tutorados.",
+                roles(PROFESOR, DIRECTOR, ESTUDIANTE),
+                List.of(texto("codigo", "Código (TUT-AAAA-NNNN)", "TUT-2026-0001"), texto("tutor", "CUE del tutor", "SIGE-2026-00010"),
+                        texto("tutorado", "CUE del tutorado", "SIGE-2026-00099"), texto("asignatura", "Asignatura", "Física"),
+                        num("indice", "Índice del tutor", "92.50"), ent("activos", "Tutorados activos", "1"),
+                        ent("sesiones", "Sesiones semanales (1-4)", "2")),
+                e -> {
+                    var r = ValidadorTutoriaPares.validar(new ValidadorTutoriaPares.AsignacionTutoria(
+                            e.txt("codigo"), e.txt("tutor"), e.txt("tutorado"), e.txt("asignatura"),
+                            e.dec("indice"), e.ent("activos"), e.ent("sesiones")));
+                    return (r.aprobada() ? "Aprobada" : "Rechazada") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("reserva-laboratorio", ACADEMICO, "Reserva de laboratorio", "Registra reservas de laboratorio sin solapamientos.",
+                roles(PROFESOR, DIRECTOR, SECRETARIA),
+                List.of(texto("codigo", "Código (RES-AAAA-NNNN)", "RES-2026-0001"), texto("lab", "Laboratorio", "LAB-QUIMICA"),
+                        texto("docente", "Código docente", "DOC-10"), fecha("fecha", "Fecha", hoy(1)),
+                        hora("inicio", "Hora inicio", "09:00"), hora("fin", "Hora fin", "11:00"),
+                        ent("estudiantes", "Estudiantes", "24"), ent("capacidad", "Capacidad del laboratorio", "30")),
+                e -> {
+                    var g = new GestorReservaLaboratorio(e.ent("capacidad"));
+                    boolean ok = g.registrarReserva(new GestorReservaLaboratorio.Reserva(
+                            e.txt("codigo"), e.txt("lab"), e.txt("docente"), e.fecha("fecha"),
+                            e.hora("inicio"), e.hora("fin"), e.ent("estudiantes")));
+                    return "Reserva: " + (ok ? "REGISTRADA" : "RECHAZADA (supera capacidad o hay conflicto)");
+                }));
+
+        l.add(herramienta("convenio-pasantia", ACADEMICO, "Convenio de pasantía", "Valida convenios técnico-profesionales con empresas.",
+                roles(DIRECTOR, SECRETARIA, PROFESOR, ESTUDIANTE),
+                List.of(texto("codigo", "Código (PAS-AAAA-NNNN)", "PAS-2026-0012"), texto("cue", "CUE del estudiante", "SIGE-2026-00201"),
+                        texto("empresa", "Empresa receptora", "Tecnología Caribe"), texto("tutor", "Tutor empresarial", "Ing. Carlos Méndez"),
+                        ent("horas", "Horas pactadas (120-480)", "240"), fecha("inicio", "Fecha inicio", hoy(1)),
+                        fecha("fin", "Fecha fin", hoy(90)), sn("seguro", "Seguro escolar activo", true)),
+                e -> {
+                    var r = ValidadorConvenioPasantia.validar(new ValidadorConvenioPasantia.ConvenioPasantia(
+                            e.txt("codigo"), e.txt("cue"), e.txt("empresa"), e.txt("tutor"),
+                            e.ent("horas"), e.fecha("inicio"), e.fecha("fin"), e.sn("seguro")));
+                    return (r.aprobado() ? "Aprobado" : "Rechazado") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("olimpiada-academica", ACADEMICO, "Olimpiada académica", "Valida inscripciones a competencias académicas.",
+                roles(PROFESOR, DIRECTOR, ESTUDIANTE),
+                List.of(texto("codigo", "Código (OLI-AAAA-NNNN)", "OLI-2026-0001"), texto("cue", "CUE del estudiante", "SIGE-2026-00100"),
+                        op("area", "Área", ValidadorOlimpiadaAcademica.AreaOlimpiada.class), num("promedio", "Promedio en el área", "91.00"),
+                        ent("grado", "Grado (1-12)", "10"), sn("aval", "Aval docente", true)),
+                e -> {
+                    var r = ValidadorOlimpiadaAcademica.validar(new ValidadorOlimpiadaAcademica.InscripcionOlimpiada(
+                            e.txt("codigo"), e.txt("cue"), e.enumerado(ValidadorOlimpiadaAcademica.AreaOlimpiada.class, "area"),
+                            e.dec("promedio"), e.ent("grado"), e.sn("aval")));
+                    return (r.aprobada() ? "Aprobada" : "Rechazada") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("meta-lectura", ACADEMICO, "Meta anual de lectura", "Calcula avance lector y clasifica el hábito de lectura.",
+                roles(PROFESOR, ESTUDIANTE, PADRE),
+                List.of(ent("leidos", "Libros leídos", "6"), ent("meta", "Meta anual de libros", "10")),
+                e -> {
+                    var r = CalculadorMetaLecturaEscolar.calcular(e.ent("leidos"), e.ent("meta"));
+                    return "Avance: " + r.porcentajeAvance() + " %\nNivel lector: " + r.nivel();
+                }));
+
+        // ---------- Docentes ----------
+        l.add(herramienta("bono-puntualidad", DOCENTES, "Bono de puntualidad docente", "Calcula incentivo mensual por asistencia perfecta.",
+                roles(DIRECTOR, SECRETARIA),
+                List.of(texto("docente", "Código docente", "DOC-101"), num("salario", "Salario base (RD$)", "40000"),
+                        ent("laborables", "Días laborables", "22"), ent("asistidos", "Días asistidos", "22"),
+                        ent("tardanzas", "Tardanzas", "0"), ent("ausencias", "Ausencias injustificadas", "0")),
+                e -> {
+                    var r = CalculadorBonoPuntualidadDocente.calcular(new CalculadorBonoPuntualidadDocente.RegistroMensualDocente(
+                            e.txt("docente"), e.dec("salario"), e.ent("laborables"), e.ent("asistidos"),
+                            e.ent("tardanzas"), e.ent("ausencias")));
+                    return "Nivel: " + r.nivel() + "\nPorcentaje: " + r.porcentajeAplicado() + " %\nBono: RD$ " + r.montoBono();
+                }));
+
+        l.add(herramienta("asistencia-docente", DOCENTES, "Asistencia mensual docente", "Porcentaje de asistencia y estado de cumplimiento.",
+                roles(DIRECTOR, SECRETARIA),
+                List.of(ent("programados", "Días programados", "20"), ent("asistidos", "Días asistidos", "19")),
+                e -> {
+                    var r = CalculadorAsistenciaDocente.calcular(e.ent("programados"), e.ent("asistidos"));
+                    return "Asistencia: " + r.porcentajeAsistencia() + " %\nInasistencias: " + r.inasistenciasTotales()
+                            + "\nEstado: " + r.estado();
+                }));
+
+        l.add(herramienta("servicio-comunitario-docente", DOCENTES, "Extensión docente", "Acredita horas de servicio comunitario del profesorado.",
+                roles(DIRECTOR, PROFESOR),
+                List.of(texto("codigo", "Código (EXT-AAAA-NNNN)", "EXT-2026-0001"), texto("docente", "Código docente", "DOC-10"),
+                        texto("actividad", "Actividad", "Alfabetización comunitaria"), ent("horas", "Horas acumuladas", "24"),
+                        sn("evidencia", "Evidencia entregada", true)),
+                e -> {
+                    var r = ValidadorServicioComunitarioDocente.validar(new ValidadorServicioComunitarioDocente.RegistroExtensionDocente(
+                            e.txt("codigo"), e.txt("docente"), e.txt("actividad"), e.ent("horas"), e.sn("evidencia")));
+                    return "Acreditado: " + si(r.acreditado()) + "\nHoras restantes: " + r.horasRestantes() + "\n" + r.mensaje();
+                }));
+
+        // ---------- Bienestar y seguridad ----------
+        l.add(herramienta("seguro-escolar", BIENESTAR, "Seguro escolar", "Verifica vigencia y cobertura mínima de pólizas.",
+                roles(DIRECTOR, SECRETARIA, PADRE),
+                List.of(texto("codigo", "Póliza (SEG-AAAA-NNNNN)", "SEG-2026-00412"), texto("cue", "CUE del estudiante", "SIGE-2026-00045"),
+                        op("cobertura", "Cobertura", ValidadorSeguroEscolar.Cobertura.class), fecha("inicio", "Inicio", hoy(-30)),
+                        fecha("vencimiento", "Vencimiento", hoy(300)), num("monto", "Monto cobertura (RD$)", "150000"),
+                        fecha("referencia", "Fecha de consulta", hoy(0))),
+                e -> {
+                    var r = ValidadorSeguroEscolar.validar(new ValidadorSeguroEscolar.PolizaSeguro(
+                            e.txt("codigo"), e.txt("cue"), e.enumerado(ValidadorSeguroEscolar.Cobertura.class, "cobertura"),
+                            e.fecha("inicio"), e.fecha("vencimiento"), e.dec("monto")), e.fecha("referencia"));
+                    return "Vigente: " + si(r.vigente()) + "\n" + r.mensaje();
+                }));
+
+        l.add(herramienta("indice-disciplinario", BIENESTAR, "Índice disciplinario", "Puntaje de convivencia semestral con méritos y faltas.",
+                roles(DIRECTOR, PROFESOR, ESTUDIANTE, PADRE),
+                List.of(ent("meritos", "Méritos cívicos", "2"), ent("leves", "Amonestaciones leves", "1"),
+                        ent("graves", "Faltas graves", "0"), ent("suspensiones", "Suspensiones", "0")),
+                e -> {
+                    var r = CalculadorIndiceDisciplinario.calcular(new CalculadorIndiceDisciplinario.RegistroDisciplinario(
+                            e.ent("meritos"), e.ent("leves"), e.ent("graves"), e.ent("suspensiones")));
+                    return "Puntaje: " + r.puntaje() + " / 100\nEstatus: " + r.estatus();
+                }));
+
+        l.add(herramienta("salida-anticipada", BIENESTAR, "Salida anticipada", "Autoriza el retiro de un estudiante antes del cierre.",
+                roles(SECRETARIA, DIRECTOR, PROFESOR, PADRE),
+                List.of(texto("codigo", "Código (SAL-AAAA-NNNN)", "SAL-2026-0001"), texto("cue", "CUE del estudiante", "SIGE-2026-00050"),
+                        hora("hora", "Hora de salida", "11:30"), op("motivo", "Motivo", ValidadorPermisoSalidaAnticipada.MotivoSalida.class),
+                        sn("autorizado", "Autorizado por padre/tutor", true), texto("retira", "Persona que retira", "Ana López")),
+                e -> {
+                    var r = ValidadorPermisoSalidaAnticipada.validar(new ValidadorPermisoSalidaAnticipada.SolicitudSalida(
+                            e.txt("codigo"), e.txt("cue"), e.hora("hora"),
+                            e.enumerado(ValidadorPermisoSalidaAnticipada.MotivoSalida.class, "motivo"),
+                            e.sn("autorizado"), e.txt("retira")));
+                    return (r.autorizada() ? "Autorizada" : "Rechazada") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("protocolo-simulacro", BIENESTAR, "Protocolo de simulacro", "Evalúa tiempos y rutas en simulacros de evacuación.",
+                roles(DIRECTOR, SECRETARIA, PROFESOR),
+                List.of(texto("codigo", "Código (SIM-AAAA-NNNN)", "SIM-2026-0001"),
+                        op("tipo", "Tipo", ValidadorProtocoloSimulacro.TipoSimulacro.class),
+                        ent("segundos", "Tiempo evacuación (seg)", "145"), ent("participantes", "Participantes", "420"),
+                        sn("despejadas", "Rutas despejadas", true)),
+                e -> {
+                    var r = ValidadorProtocoloSimulacro.evaluar(new ValidadorProtocoloSimulacro.RegistroSimulacro(
+                            e.txt("codigo"), e.enumerado(ValidadorProtocoloSimulacro.TipoSimulacro.class, "tipo"),
+                            e.ent("segundos"), e.ent("participantes"), e.sn("despejadas")));
+                    return "Exitoso: " + si(r.exitoso()) + "\n" + r.dictamen();
+                }));
+
+        // ---------- Administración ----------
+        l.add(herramienta("mantenimiento-infraestructura", ADMINISTRACION, "Mantenimiento de infraestructura", "Valida órdenes de reparación y tope directivo.",
+                roles(DIRECTOR, SECRETARIA),
+                List.of(texto("codigo", "Código (MNT-AAAA-NNNN)", "MNT-2026-0010"),
+                        op("area", "Área", ValidadorMantenimientoInfraestructura.AreaCampus.class),
+                        texto("ubicacion", "Ubicación", "Pabellón B - Aula 204"),
+                        texto("descripcion", "Descripción", "Reemplazo de luminarias LED dañadas"),
+                        op("prioridad", "Prioridad", ValidadorMantenimientoInfraestructura.Prioridad.class),
+                        fecha("fecha", "Fecha de reporte", hoy(0)), num("costo", "Costo estimado (RD$)", "18000")),
+                e -> {
+                    BigDecimal costo = e.dec("costo");
+                    var r = ValidadorMantenimientoInfraestructura.validar(new ValidadorMantenimientoInfraestructura.SolicitudMantenimiento(
+                            e.txt("codigo"), e.enumerado(ValidadorMantenimientoInfraestructura.AreaCampus.class, "area"),
+                            e.txt("ubicacion"), e.txt("descripcion"),
+                            e.enumerado(ValidadorMantenimientoInfraestructura.Prioridad.class, "prioridad"),
+                            e.fecha("fecha"), costo));
+                    return (r.valida() ? "Orden válida" : "Orden inválida") + ": " + r.mensaje()
+                            + "\nRequiere aprobación directiva: " + si(ValidadorMantenimientoInfraestructura.requiereAprobacionDirectiva(costo));
+                }));
+
+        l.add(herramienta("presupuesto-departamento", ADMINISTRACION, "Presupuesto por departamento", "Calcula ejecución, disponible y alerta de sobregiro.",
+                roles(DIRECTOR, SECRETARIA),
+                List.of(texto("codigo", "Código (PRES-…)", "PRES-CIENCIAS"), num("asignado", "Monto asignado (RD$)", "100000"),
+                        lista("gastos", "Una por línea: código;concepto;monto", "P-01;Reactivos;60000\nP-02;Cristalería;30000")),
+                e -> {
+                    List<CalculadorPresupuestoDepartamento.PartidaGasto> gastos = new ArrayList<>();
+                    for (String linea : e.lineas("gastos")) {
+                        String[] p = linea.split(";");
+                        if (p.length != 3) throw new IllegalArgumentException("Formato no válido: " + linea);
+                        gastos.add(new CalculadorPresupuestoDepartamento.PartidaGasto(
+                                p[0].trim(), p[1].trim(), new BigDecimal(p[2].trim().replace(',', '.'))));
+                    }
+                    var r = CalculadorPresupuestoDepartamento.evaluar(e.txt("codigo"), e.dec("asignado"), gastos);
+                    return "Ejecutado: RD$ " + r.ejecutado() + "\nDisponible: RD$ " + r.disponible()
+                            + "\nEjecución: " + r.porcentajeEjecucion() + " %\nEstado: " + r.estado();
+                }));
+
+        l.add(herramienta("auditoria-expediente", ADMINISTRACION, "Auditoría de expediente", "Verifica documentos entregados y porcentaje de cumplimiento.",
+                roles(DIRECTOR, SECRETARIA),
+                List.of(texto("codigo", "Código (AUD-…)", "AUD-2026-01"),
+                        lista("documentos", "Documentos entregados (separados por coma)", "ACTA_NACIMIENTO, CERTIFICADO_SALUD, FOTO_CARNET")),
+                e -> {
+                    Set<ValidadorAuditoriaExpediente.DocumentoRequerido> docs = java.util.EnumSet.noneOf(ValidadorAuditoriaExpediente.DocumentoRequerido.class);
+                    for (String item : e.items("documentos")) {
+                        docs.add(ValidadorAuditoriaExpediente.DocumentoRequerido.valueOf(item.toUpperCase(java.util.Locale.ROOT)));
+                    }
+                    var r = ValidadorAuditoriaExpediente.auditar(e.txt("codigo"), docs);
+                    return "Completo: " + si(r.completo()) + "\nCumplimiento: " + r.porcentajeCumplimiento() + " %\nFaltantes: " + r.faltantes();
+                }));
+
+        l.add(herramienta("descuento-beca-familiar", ADMINISTRACION, "Descuento beca y hermanos", "Combina beca académica y descuento familiar con tope.",
+                roles(SECRETARIA, DIRECTOR, PADRE),
+                List.of(num("monto", "Matrícula (RD$)", "10000"), num("beca", "Porcentaje de beca (%)", "50"),
+                        ent("hermanos", "Hermanos inscritos", "2")),
+                e -> {
+                    var r = CalculadorDescuentoBecaFamiliar.calcular(e.dec("monto"), e.dec("beca"), e.ent("hermanos"));
+                    return "Descuento total: " + r.porcentajeDescuentoTotal() + " %\nMonto descontado: RD$ " + r.montoDescontado()
+                            + "\nFinal a pagar: RD$ " + r.montoFinalPagar();
+                }));
+
+        l.add(herramienta("aula-audiovisual", ADMINISTRACION, "Préstamo aula audiovisual", "Valida reservas de salón de actos y equipo técnico.",
+                roles(SECRETARIA, DIRECTOR, PROFESOR),
+                List.of(texto("codigo", "Código (AUDV-AAAA-NNNN)", "AUDV-2026-0001"), texto("sala", "Sala", "Salón Magno"),
+                        fecha("fecha", "Fecha", hoy(5)), ent("asistentes", "Asistentes estimados", "80"),
+                        ent("capacidad", "Capacidad de la sala", "100"),
+                        op("equipo", "Equipo requerido", GestorPrestamoAulaAudiovisual.EquipoRequerido.class),
+                        sn("tecnico", "Requiere técnico", true)),
+                e -> {
+                    var r = GestorPrestamoAulaAudiovisual.validar(new GestorPrestamoAulaAudiovisual.SolicitudAudiovisual(
+                            e.txt("codigo"), e.txt("sala"), e.fecha("fecha"), e.ent("asistentes"), e.ent("capacidad"),
+                            e.enumerado(GestorPrestamoAulaAudiovisual.EquipoRequerido.class, "equipo"), e.sn("tecnico")));
+                    return (r.aprobada() ? "Aprobada" : "Rechazada") + ": " + r.mensaje();
+                }));
+
+        // ---------- Familia y comunidad ----------
+        l.add(herramienta("evento-cultural", FAMILIA, "Evento cultural", "Controla aforo e inscripciones a eventos institucionales.",
+                roles(DIRECTOR, SECRETARIA, PROFESOR, ESTUDIANTE, PADRE),
+                List.of(texto("codigo", "Código (EVT-AAAA-NNNN)", "EVT-2026-0005"), texto("nombre", "Nombre del evento", "Festival de Poesía"),
+                        op("categoria", "Categoría", GestorEventoCultural.CategoriaEvento.class), fecha("fecha", "Fecha", hoy(15)),
+                        ent("aforo", "Aforo máximo", "50"), texto("participante", "Participante a inscribir", "SIGE-2026-00010")),
+                e -> {
+                    var ev = new GestorEventoCultural(e.txt("codigo"), e.txt("nombre"),
+                            e.enumerado(GestorEventoCultural.CategoriaEvento.class, "categoria"), e.fecha("fecha"), e.ent("aforo"));
+                    boolean ok = ev.inscribirParticipante(e.txt("participante"));
+                    return "Inscrito: " + si(ok) + "\nCupos disponibles: " + ev.cuposDisponibles() + " / " + ev.getAforoMaximo();
+                }));
+
+        l.add(herramienta("encuesta-familiar", FAMILIA, "Encuesta de satisfacción", "Evalúa la satisfacción de padres y tutores (escala 1-5).",
+                roles(DIRECTOR, SECRETARIA, PADRE),
+                List.of(texto("codigo", "Código (ENC-AAAA-NNNN)", "ENC-2026-0001"),
+                        ent("c1", "Calidad de enseñanza (1-5)", "5"), ent("c2", "Comunicación escolar (1-5)", "5"),
+                        ent("c3", "Seguridad e instalaciones (1-5)", "4"), ent("c4", "Atención administrativa (1-5)", "5")),
+                e -> {
+                    var r = ValidadorEncuestaSatisfaccionFamiliar.evaluar(new ValidadorEncuestaSatisfaccionFamiliar.RespuestaEncuesta(
+                            e.txt("codigo"), e.ent("c1"), e.ent("c2"), e.ent("c3"), e.ent("c4")));
+                    return "Promedio: " + r.promedio() + " / 5.00\nNivel: " + r.nivel();
+                }));
+
+        // ---------- Documentos y códigos ----------
+        l.add(herramienta("certificado-participacion", DIGITAL, "Certificado de participación", "Valida el código y genera el resumen de certificación.",
+                roles(SECRETARIA, DIRECTOR, ESTUDIANTE),
+                List.of(texto("codigo", "Código (CERT-AAAA-NNNN)", "CERT-2026-0042"),
+                        texto("participante", "Participante", "Luis Gómez"), texto("actividad", "Actividad", "Feria de Robótica")),
+                e -> ValidadorCertificadoParticipacion.generarResumen(e.txt("codigo"), e.txt("participante"), e.txt("actividad"))));
+
+        // ---------- Complementos pendientes de vincular (10 reglas sin entrada previa) ----------
+        l.add(herramienta("indice-asistencia-semestral", ACADEMICO, "Asistencia semestral", "Índice de asistencia (dos tardanzas equivalen a una falta).",
+                roles(PROFESOR, DIRECTOR, ESTUDIANTE, PADRE),
+                List.of(ent("clases", "Total de clases", "100"), ent("ausencias", "Ausencias", "4"), ent("tardanzas", "Tardanzas", "6")),
+                e -> {
+                    var r = CalculadorIndiceAsistenciaSemestral.calcular(e.ent("clases"), e.ent("ausencias"), e.ent("tardanzas"));
+                    return "Asistencia efectiva: " + r.porcentajeEfectivo() + " %\nFaltas equivalentes: " + r.faltasEquivalentes()
+                            + "\nCondición: " + r.condicion();
+                }));
+
+        l.add(herramienta("inscripcion-nivelacion", ACADEMICO, "Inscripción a nivelación", "Valida cursos de nivelación (máximo 2 asignaturas).",
+                roles(DIRECTOR, SECRETARIA, PROFESOR, ESTUDIANTE, PADRE),
+                List.of(texto("codigo", "Código (NIV-AAAA-NNNN)", "NIV-2026-0001"), texto("cue", "CUE del estudiante", "SIGE-2026-00123"),
+                        lista("asignaturas", "Asignaturas (separadas por coma, 1 a 2)", "Matemática, Lengua"),
+                        sn("autorizado", "Autorizado por dirección", true)),
+                e -> {
+                    var r = ValidadorInscripcionNivelacion.validar(new ValidadorInscripcionNivelacion.SolicitudNivelacion(
+                            e.txt("codigo"), e.txt("cue"), e.items("asignaturas"), e.sn("autorizado")));
+                    return (r.admitido() ? "Admitida" : "Rechazada") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("planificacion-semanal", DOCENTES, "Planificación semanal", "Verifica objetivos, actividades y evaluación de la semana.",
+                roles(PROFESOR, DIRECTOR),
+                List.of(texto("codigo", "Código (PLN-AAAA-NNNN)", "PLN-2026-0001"), texto("docente", "Código docente", "DOC-10"),
+                        texto("asignatura", "Asignatura", "Matemática"), fecha("lunes", "Lunes de la semana", hoy(0)),
+                        sn("objetivos", "Incluye objetivos", true), sn("actividades", "Incluye actividades", true),
+                        sn("evaluacion", "Incluye evaluación", true)),
+                e -> {
+                    var r = GestorPlanificacionSemanal.validar(new GestorPlanificacionSemanal.PlanSemanal(
+                            e.txt("codigo"), e.txt("docente"), e.txt("asignatura"), e.fecha("lunes"),
+                            e.sn("objetivos"), e.sn("actividades"), e.sn("evaluacion")));
+                    return (r.aprobado() ? "Aprobada" : "Rechazada") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("capacitacion-docente", DOCENTES, "Capacitación docente", "Controla las 30 horas anuales de formación continua.",
+                roles(DIRECTOR, PROFESOR),
+                List.of(texto("codigo", "Código (CAP-AAAA-NNNN)", "CAP-2026-0001"), texto("docente", "Código docente", "DOC-10"),
+                        texto("tema", "Tema", "Evaluación formativa"), ent("horas", "Horas acreditadas", "24"),
+                        sn("certificado", "Certificado verificado", true)),
+                e -> {
+                    var r = ValidadorCapacitacionDocente.validar(new ValidadorCapacitacionDocente.RegistroCapacitacion(
+                            e.txt("codigo"), e.txt("docente"), e.txt("tema"), e.ent("horas"), e.sn("certificado")));
+                    return "Meta cumplida: " + si(r.cumpleMeta()) + "\nHoras faltantes: " + r.horasFaltantes() + "\n" + r.mensaje();
+                }));
+
+        l.add(herramienta("horas-suplencia", DOCENTES, "Horas de suplencia", "Calcula el pago por suplencias (recargo del 25 % en fin de semana).",
+                roles(DIRECTOR, SECRETARIA),
+                List.of(texto("codigo", "Código (SUP-AAAA-NNNN)", "SUP-2026-0001"), texto("docente", "Código docente", "DOC-10"),
+                        ent("horas", "Horas cubiertas (1-40)", "8"), num("tarifa", "Tarifa por hora (RD$)", "450"),
+                        sn("finSemana", "Fin de semana", false)),
+                e -> {
+                    var r = CalculadorHorasSuplenciaDocente.calcular(new CalculadorHorasSuplenciaDocente.RegistroSuplencia(
+                            e.txt("codigo"), e.txt("docente"), e.ent("horas"), e.dec("tarifa"), e.sn("finSemana")));
+                    return "Monto base: RD$ " + r.montoBase() + "\nRecargo: RD$ " + r.recargo() + "\nTotal a pagar: RD$ " + r.totalPagar();
+                }));
+
+        l.add(herramienta("indice-nutricional", BIENESTAR, "Índice nutricional", "IMC referencial para seguimiento preventivo (no es un diagnóstico).",
+                roles(DIRECTOR, SECRETARIA, PADRE),
+                List.of(num("peso", "Peso (kg)", "45.5"), num("estatura", "Estatura (m)", "1.52")),
+                e -> {
+                    var r = CalculadorIndiceNutricionalEscolar.calcular(e.dec("peso"), e.dec("estatura"));
+                    return "IMC: " + r.imc() + "\nCategoría referencial: " + r.categoria()
+                            + "\nEs solo una guía; consulte al personal de salud.";
+                }));
+
+        l.add(herramienta("control-visitantes", BIENESTAR, "Control de visitantes", "Autoriza el ingreso de visitantes en horario de atención.",
+                roles(SECRETARIA, DIRECTOR),
+                List.of(texto("codigo", "Código (VIS-AAAA-NNNN)", "VIS-2026-0001"), texto("nombre", "Nombre del visitante", "Visitante demo"),
+                        texto("documento", "Documento de identidad", "000-0000000-0"), texto("visita", "Persona visitada", "Secretaría"),
+                        hora("hora", "Hora de ingreso", "09:00"), sn("gafete", "Porta gafete", true)),
+                e -> {
+                    var r = ValidadorControlAccesoVisitante.validar(new ValidadorControlAccesoVisitante.RegistroVisita(
+                            e.txt("codigo"), e.txt("nombre"), e.txt("documento"), e.txt("visita"), e.hora("hora"), e.sn("gafete")));
+                    return (r.permitido() ? "Permitido" : "Denegado") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("protocolo-acoso", BIENESTAR, "Protocolo de convivencia", "Prioriza reportes de acoso y define la ruta de atención.",
+                roles(DIRECTOR, SECRETARIA, PROFESOR),
+                List.of(texto("codigo", "Código (CONV-AAAA-NNNN)", "CONV-2026-0001"), texto("cue", "CUE del estudiante afectado", "SIGE-2026-00045"),
+                        op("severidad", "Severidad", ValidadorProtocoloAcosoEscolar.Severidad.class),
+                        texto("descripcion", "Descripción (mínimo 15 caracteres)", "Situación reportada por el docente de turno."),
+                        sn("testigos", "Testigos identificados", true)),
+                e -> {
+                    var r = ValidadorProtocoloAcosoEscolar.evaluar(new ValidadorProtocoloAcosoEscolar.ReporteConvivencia(
+                            e.txt("codigo"), e.txt("cue"), e.enumerado(ValidadorProtocoloAcosoEscolar.Severidad.class, "severidad"),
+                            e.txt("descripcion"), e.sn("testigos")));
+                    return "Válido: " + si(r.valido()) + "\nIntervención inmediata: " + si(r.requiereIntervencionInmediata())
+                            + "\nRuta: " + r.rutaAtencion();
+                }));
+
+        l.add(herramienta("cambio-seccion", ADMINISTRACION, "Cambio de sección", "Valida el traslado de un estudiante dentro del mismo grado.",
+                roles(DIRECTOR, SECRETARIA, PADRE),
+                List.of(texto("codigo", "Código (CMB-AAAA-NNNN)", "CMB-2026-0001"), texto("cue", "CUE del estudiante", "SIGE-2026-00045"),
+                        texto("origen", "Sección de origen", "A"), texto("destino", "Sección de destino", "B"),
+                        ent("cupo", "Cupo disponible en destino", "3"), texto("motivo", "Motivo (mínimo 8 caracteres)", "Cambio de horario familiar")),
+                e -> {
+                    var r = ValidadorCambioSeccion.validar(new ValidadorCambioSeccion.SolicitudCambio(
+                            e.txt("codigo"), e.txt("cue"), e.txt("origen"), e.txt("destino"), e.ent("cupo"), e.txt("motivo")));
+                    return (r.aprobado() ? "Aprobado" : "Rechazado") + ": " + r.mensaje();
+                }));
+
+        l.add(herramienta("tasa-promocion", ADMINISTRACION, "Tasa de promoción", "Promoción, repitencia y deserción de un grado o cohorte.",
+                roles(DIRECTOR, SECRETARIA),
+                List.of(ent("promovidos", "Promovidos", "42"), ent("repitentes", "Repitentes", "5"), ent("retirados", "Retirados", "3")),
+                e -> {
+                    var r = CalculadorTasaPromocionGrado.calcular(e.ent("promovidos"), e.ent("repitentes"), e.ent("retirados"));
+                    return "Matriculados: " + r.totalMatriculados() + "\nPromoción: " + r.tasaPromocion() + " %\nRepitencia: "
+                            + r.tasaRepitencia() + " %\nDeserción: " + r.tasaDesercion() + " %";
+                }));
 
         return List.copyOf(l);
     }

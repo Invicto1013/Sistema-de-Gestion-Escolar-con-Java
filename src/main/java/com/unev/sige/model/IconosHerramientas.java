@@ -17,7 +17,18 @@ public final class IconosHerramientas {
             Map.entry("prestamo-dispositivo", "💻"), Map.entry("transferencia", "🔄"), Map.entry("admision-codigo", "📝"),
             Map.entry("escuela-padres", "👪"), Map.entry("club", "⚽"), Map.entry("voto-estudiantil", "🗳️"),
             Map.entry("egresado-codigo", "🎖️"), Map.entry("publicacion-codigo", "📰"), Map.entry("carnet", "🪪"),
-            Map.entry("casillero", "🔐"), Map.entry("firma-digital", "✍️"), Map.entry("laboratorio-mac", "🖥️"));
+            Map.entry("casillero", "🔐"), Map.entry("firma-digital", "✍️"), Map.entry("laboratorio-mac", "🖥️"),
+            Map.entry("tutoria-pares", "🤝"), Map.entry("reserva-laboratorio", "⚗️"), Map.entry("convenio-pasantia", "🏢"),
+            Map.entry("olimpiada-academica", "🏅"), Map.entry("meta-lectura", "📖"), Map.entry("bono-puntualidad", "⏱️"),
+            Map.entry("asistencia-docente", "📋"), Map.entry("servicio-comunitario-docente", "🤲"), Map.entry("seguro-escolar", "🛡️"),
+            Map.entry("indice-disciplinario", "⚖️"), Map.entry("salida-anticipada", "🚶"), Map.entry("protocolo-simulacro", "🚨"),
+            Map.entry("mantenimiento-infraestructura", "🔧"), Map.entry("presupuesto-departamento", "💵"), Map.entry("auditoria-expediente", "📁"),
+            Map.entry("descuento-beca-familiar", "🏷️"), Map.entry("aula-audiovisual", "📽️"), Map.entry("evento-cultural", "🎭"),
+            Map.entry("encuesta-familiar", "🗳️"), Map.entry("certificado-participacion", "📜"),
+            Map.entry("indice-asistencia-semestral", "📆"), Map.entry("inscripcion-nivelacion", "🧩"), Map.entry("planificacion-semanal", "🗒️"),
+            Map.entry("capacitacion-docente", "🎓"), Map.entry("horas-suplencia", "🕒"), Map.entry("indice-nutricional", "🍎"),
+            Map.entry("control-visitantes", "🪪"), Map.entry("protocolo-acoso", "🤝"), Map.entry("cambio-seccion", "🔀"),
+            Map.entry("tasa-promocion", "📈"));
 
     private static final Map<String, String> ICONO_GRUPO = Map.of(
             "Académico", "📘", "Docentes", "👩‍🏫", "Bienestar y seguridad", "🛡️",

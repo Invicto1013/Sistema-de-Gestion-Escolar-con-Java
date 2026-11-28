@@ -65,21 +65,41 @@ TiDB no es MySQL al 100 %.
 - 2026-11-23: Divulgación estudiantil: gestión del periódico y publicaciones escolares (`GestorPublicacionEscolar.java`).
 - 2026-11-23: Escuela de padres: seguimiento de asistencia a talleres familiares (`GestorEscuelaParaPadres.java`).
 - 2026-11-23: Comunidad Alumni: registro y seguimiento a egresados de bachillerato (`ValidadorRedEgresados.java`).
-
-
-
-
-
-
-
-
-
-
-
-
-
+- 2026-11-23: Calendario académico: gestión de eventos, feriados y días hábiles (`GestorCalendarioAcademico.java`).
+- 2026-11-23: Refuerzo académico: validación de planes y cálculo de mejora (`ValidadorPlanRefuerzoAcademico.java`).
+- 2026-11-23: Estadísticas grupales: media, mediana, aprobación y rangos por sección (`CalculadorPromedioGrupal.java`).
+- 2026-11-23: Consejo docente: convocatoria, quórum, resoluciones y actas (`GestorReunionConsejo.java`).
+- 2026-11-23: Permanencia extendida: permisos horarios fuera de jornada regular (`ValidadorPermisoPermanencia.java`).
+- 2026-11-23: Créditos académicos: acumulación y elegibilidad de graduación (`CalculadorCreditosAcademicos.java`).
+- 2026-11-23: Inventario escolar: control de bienes, valoración y deterioro (`GestorInventarioEscolar.java`).
+- 2026-11-23: Proyecto integrador: rúbrica ponderada y validación de equipos (`ValidadorProyectoIntegrador.java`).
 - 2026-11-23: Mejoras del protocolo de pruebas: perfil Maven `integration` + MySQL desechable (`deploy/db-test/`), umbral de cobertura en CI (`verificar-umbral.sh`, paquete `com.unev.sige.model`) y contratos de cabeceras/cookie (`SeguridadWeb`, `SeguridadWebTest`, `ContratosHttpTest`).
 - 2026-11-23: Herramientas escolares: las 36 reglas del paquete `model` quedan visibles por rol en la web (`/herramientas`) y en el escritorio (menú «Herramientas»), sin guardar datos (`CatalogoHerramientas`, `HerramientasWeb`, `HerramientasPanel`). Corrige además la detección de alérgenos compuestos del comedor.
 - 2026-11-24: Registros de herramientas escolares: tablas `herramienta_registros` y `herramienta_registro_datos` (`sql/fase_herramientas_escolares.sql`), botón «Calcular y guardar», «Mis registros» y descarga en PDF (uno o el listado) en web y escritorio; los campos sensibles no se guardan, límite de 200 por usuario y borrado de registros al eliminar la cuenta.
 - 2026-11-24: Herramientas escolares: submenú plegable por grupos, orden, iconos, diseño y animaciones (web y escritorio).
 - 2026-11-24: Iconos en el menú web para Herramientas (🧰), Mis registros (💾) y Reporte (📑).
+- 2026-11-24: Planes de servicio (Esencial/Estándar/Institucional): tabla suscripcion_centro, web /planes y panel de escritorio, solo ADMIN cambia.
+- 2026-11-24: Carnet de identidad del personal (profesor, director/a, secretario/a): web /carnet-personal y /personal-carnets, panel de escritorio, color por rol, plantilla compartida con el carnet estudiantil (ver docs/CARNET_PERSONAL.md).
+- 2026-11-24: Ejecutable sin credenciales: asistente de primer arranque, configuración por equipo en %APPDATA%\SIGE, empaquetar.bat ya no copia config.properties (ver docs/EJECUTABLE_PRIMER_ARRANQUE.md).
+- 2026-11-28: Infraestructura escolar: validación de órdenes de mantenimiento `MNT-YYYY-XXXX` (`ValidadorMantenimientoInfraestructura.java`).
+- 2026-11-28: Presupuesto departamental: control de ejecución, alerta al 85% y sobregiro (`CalculadorPresupuestoDepartamento.java`).
+- 2026-11-28: Tutoría entre pares: validación de mentores estudiantiles y cupos (`ValidadorTutoriaPares.java`).
+- 2026-11-28: Eventos culturales: gestión de actos cívicos, festivales y aforo (`GestorEventoCultural.java`).
+- 2026-11-28: Seguro escolar: validación de vigencia y cobertura mínima de pólizas (`ValidadorSeguroEscolar.java`).
+- 2026-11-28: Puntualidad docente: cálculo de incentivos por asistencia perfecta (`CalculadorBonoPuntualidadDocente.java`).
+- 2026-11-28: Auditoría de expedientes: verificación de documentos requeridos y cumplimiento (`ValidadorAuditoriaExpediente.java`).
+- 2026-11-28: Reserva de laboratorios: prevención de conflictos horarios y control de aforo (`GestorReservaLaboratorio.java`).
+- 2026-11-28: Pasantías técnicas: validación de convenios empresariales y seguro activo (`ValidadorConvenioPasantia.java`).
+- 2026-11-28: Convivencia escolar: cálculo de índice disciplinario semestral y estatus (`CalculadorIndiceDisciplinario.java`).
+- 2026-11-28: Olimpiadas académicas: validación de inscripciones `OLI-YYYY-XXXX` (`ValidadorOlimpiadaAcademica.java`).
+- 2026-11-28: Asistencia docente: cálculo de porcentaje mensual y alertas (`CalculadorAsistenciaDocente.java`).
+- 2026-11-28: Salidas anticipadas: permisos `SAL-YYYY-XXXX` con autorización familiar (`ValidadorPermisoSalidaAnticipada.java`).
+- 2026-11-28: Descuentos familiares: combinación de beca académica y hermanos (`CalculadorDescuentoBecaFamiliar.java`).
+- 2026-11-28: Extensión docente: acreditación de servicio comunitario `EXT-YYYY-XXXX` (`ValidadorServicioComunitarioDocente.java`).
+- 2026-11-28: Aula audiovisual: gestión de reservas `AUDV-YYYY-XXXX` (`GestorPrestamoAulaAudiovisual.java`).
+- 2026-11-28: Encuesta familiar: evaluación de satisfacción de padres `ENC-YYYY-XXXX` (`ValidadorEncuestaSatisfaccionFamiliar.java`).
+- 2026-11-28: Fomento lector: cálculo de meta anual de lectura escolar (`CalculadorMetaLecturaEscolar.java`).
+- 2026-11-28: Certificados: validación `CERT-YYYY-XXXX` de participación en eventos (`ValidadorCertificadoParticipacion.java`).
+- 2026-11-28: Seguridad escolar: evaluación de protocolos de simulacro `SIM-YYYY-XXXX` (`ValidadorProtocoloSimulacro.java`).
+- 2026-11-28: Catálogo por roles: vinculación de las 20 mejoras recientes a `ADMIN`, `DIRECTOR`, `SECRETARIA`, `PROFESOR`, `ESTUDIANTE` y `PADRE` en `CatalogoHerramientas` (56 herramientas) e `IconosHerramientas`.
+- 2026-11-28: Catálogo ampliado a 66 herramientas: se vinculan por rol 10 reglas que no tenían entrada (asistencia semestral, nivelación, planificación semanal, capacitación docente, horas de suplencia, índice nutricional, control de visitantes, protocolo de convivencia, cambio de sección y tasa de promoción), con pruebas unitarias propias (`CatalogoHerramientas`, `IconosHerramientas`).
