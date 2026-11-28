@@ -196,6 +196,7 @@ public final class WebApp {
                     case "/confirmar" -> page(x, s, confirmPage(s, x.getRequestURI().getRawQuery()));
                     case "/boleta-oficial" -> sendOfficialReportCard(x, s, x.getRequestURI().getRawQuery());
                     case "/carnet" -> sendStudentCard(x, s, x.getRequestURI().getRawQuery());
+                    case "/carnet-personal" -> sendStaffCard(x, s, x.getRequestURI().getRawQuery());
                     case "/2fa" -> page(x, s, mfaPage(s, null));
                     case "/planes" -> page(x, s, planesPage(s, null));
                     case "/herramientas" -> page(x, s, herramientasPage(s, queryValue(x.getRequestURI().getRawQuery(), "abrir")));
@@ -2364,6 +2365,47 @@ public final class WebApp {
         } catch (SQLException e) {
             send(x, 500, "text/plain; charset=utf-8", "No se pudo generar la boleta oficial. Intenta de nuevo.");
         }
+    }
+
+    /** Carnet de identidad del personal: cada persona ve el suyo; admin, dirección y secretaría, el de cualquiera. */
+    private static void sendStaffCard(HttpExchange x, WebSession s, String query) throws IOException {
+        if (s.user == null) { send(x, 401, "text/plain; charset=utf-8", "Inicia sesión para ver el carnet."); return; }
+        Rol rol = s.user.getRol();
+        Integer chosen = parseStudentIdParam(query, "usuario");
+        int targetId = s.user.getId();
+        if (chosen != null && chosen > 0 && chosen != s.user.getId()) {
+            if (!Permisos.emiteCarnetsDelPersonal(rol)) { send(x, 403, "text/plain; charset=utf-8", "No autorizado."); return; }
+            targetId = chosen;
+        } else if (!Permisos.tieneCarnetPersonal(rol) && !Permisos.emiteCarnetsDelPersonal(rol)) {
+            send(x, 403, "text/plain; charset=utf-8", "Tu rol no tiene carnet de personal."); return;
+        }
+        try {
+            Usuario u = new UsuarioDAO().buscarPorId(targetId).orElse(null);
+            if (u == null || !Permisos.tieneCarnetPersonal(u.getRol())) {
+                send(x, 404, "text/plain; charset=utf-8", "Personal no encontrado.");
+                return;
+            }
+            send(x, 200, "text/html; charset=utf-8", GeneradorDocumentos.generarCarnetPersonalHtml(u));
+        } catch (SQLException e) {
+            send(x, 500, "text/plain; charset=utf-8", "No se pudo emitir el carnet. Intenta de nuevo.");
+        }
+    }
+
+    private static String staffCardsPage(WebSession s){
+        if(s.user==null)return shell("Carnets del personal",errorPage("Inicia sesión para ver esta página."),false,"");
+        if(!Permisos.emiteCarnetsDelPersonal(s.user.getRol()))return shell("Carnets del personal",errorPage("Solo administración, dirección o secretaría pueden emitir carnets del personal."),true,s.user.getNombreCompleto());
+        try{
+            StringBuilder rows=new StringBuilder();
+            for(Usuario u:new UsuarioDAO().listarTodos()){
+                if(!u.isActivo()||!Permisos.tieneCarnetPersonal(u.getRol()))continue;
+                rows.append("<tr><td>").append(esc(u.getNombreCompleto())).append("</td><td>").append(esc(u.getRol().etiqueta())).append("</td><td>")
+                    .append(esc(GeneradorDocumentos.codigoPersonal(u))).append("</td><td><a href='/carnet-personal?usuario=").append(u.getId()).append("' target='_blank' rel='noopener'>Carnet</a></td></tr>");
+            }
+            if(rows.isEmpty())rows.append("<tr><td colspan='4' class='empty'>No hay personal activo registrado.</td></tr>");
+            String body="<div class='page-heading'><div><div class='eyebrow'>DOCUMENTOS</div><h1>Carnets del personal</h1><p>Emite el carnet de identidad con código QR de profesores, dirección y secretaría.</p></div></div>"
+                    +"<section class='card table-card'><div class='table-wrap'><table class='grade-table'><thead><tr><th>Nombre</th><th>Cargo</th><th>ID SIGE</th><th>Documento</th></tr></thead><tbody>"+rows+"</tbody></table></div></section>";
+            return shell("Carnets del personal",body,true,s.user.getNombreCompleto());
+        }catch(SQLException e){return shell("Carnets del personal",alert("No se pudo cargar el personal. Verifica la conexión con MySQL."),true,s.user.getNombreCompleto());}
     }
 
     private static void sendStudentCard(HttpExchange x, WebSession s, String query) throws IOException {
