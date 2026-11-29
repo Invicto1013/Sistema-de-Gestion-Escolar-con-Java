@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Test;
 class CatalogoHerramientasTest {
 
     @Test
-    void elCatalogoTieneLas36HerramientasConIdentificadoresUnicos() {
+    void elCatalogoTieneLas66HerramientasConIdentificadoresUnicos() {
         Set<String> ids = new HashSet<>();
         CatalogoHerramientas.todas().forEach(h -> assertTrue(ids.add(h.id()), "id repetido: " + h.id()));
-        assertEquals(36, ids.size());
+        assertEquals(66, ids.size());
     }
 
     @Test
@@ -35,7 +35,7 @@ class CatalogoHerramientasTest {
             assertTrue(h.visiblePara(Rol.ADMIN), h.id());
             assertFalse(h.campos().isEmpty(), h.id());
         }
-        assertEquals(36, CatalogoHerramientas.paraRol(Rol.ADMIN).size());
+        assertEquals(66, CatalogoHerramientas.paraRol(Rol.ADMIN).size());
     }
 
     @Test
@@ -147,9 +147,20 @@ class CatalogoHerramientasTest {
             total += lista.size();
             for (int i = 1; i < lista.size(); i++) assertTrue(c.compare(lista.get(i - 1).titulo(), lista.get(i).titulo()) <= 0, lista.get(i).titulo());
         }
-        assertEquals(36, total);
+        assertEquals(66, total);
         assertFalse(CatalogoHerramientas.porGrupo(Rol.ESTUDIANTE).containsKey("Docentes"));
         for (Rol r : Rol.values()) assertFalse(CatalogoHerramientas.porGrupo(r).isEmpty(), r.name());
+        assertTrue(CatalogoHerramientas.buscar("meta-lectura").orElseThrow().visiblePara(Rol.PADRE));
+        assertTrue(CatalogoHerramientas.buscar("olimpiada-academica").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertTrue(CatalogoHerramientas.buscar("presupuesto-departamento").orElseThrow().visiblePara(Rol.SECRETARIA));
+        assertFalse(CatalogoHerramientas.buscar("presupuesto-departamento").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertTrue(CatalogoHerramientas.buscar("indice-asistencia-semestral").orElseThrow().visiblePara(Rol.PADRE));
+        assertTrue(CatalogoHerramientas.buscar("cambio-seccion").orElseThrow().visiblePara(Rol.SECRETARIA));
+        assertTrue(CatalogoHerramientas.buscar("planificacion-semanal").orElseThrow().visiblePara(Rol.PROFESOR));
+        assertFalse(CatalogoHerramientas.buscar("planificacion-semanal").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertFalse(CatalogoHerramientas.buscar("protocolo-acoso").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertFalse(CatalogoHerramientas.buscar("protocolo-acoso").orElseThrow().visiblePara(Rol.PADRE));
+        assertFalse(CatalogoHerramientas.buscar("horas-suplencia").orElseThrow().visiblePara(Rol.PROFESOR));
     }
 
     @Test
@@ -158,5 +169,13 @@ class CatalogoHerramientasTest {
         assertEquals("bienestar-y-seguridad", CatalogoHerramientas.slug("Bienestar y seguridad"));
         assertEquals("documentos-y-codigos", CatalogoHerramientas.slug("Documentos y códigos"));
         assertEquals("", CatalogoHerramientas.slug(null));
+    }
+
+    @Test
+    void losDatosPersonalesDeVisitantesYConvivenciaNoSeGuardan() {
+        assertTrue(CatalogoHerramientas.noSeGuarda("control-visitantes", "documento"));
+        assertTrue(CatalogoHerramientas.noSeGuarda("control-visitantes", "nombre"));
+        assertTrue(CatalogoHerramientas.noSeGuarda("protocolo-acoso", "descripcion"));
+        assertFalse(CatalogoHerramientas.noSeGuarda("protocolo-acoso", "severidad"));
     }
 }
