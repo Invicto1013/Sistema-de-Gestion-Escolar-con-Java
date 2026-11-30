@@ -1,5 +1,6 @@
 package com.unev.sige.app;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.controller.ConfiguracionInicialDialog;
 import com.unev.sige.data.ConexionBD;
 import com.unev.sige.data.SesionDAO;
@@ -38,7 +39,7 @@ public class App extends Application {
         Navegacion.aplicarEstilos(scene);
 
         stage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/com/unev/sige/view/icono.png")));
-        stage.setTitle("SIGE - Inicio de sesion");
+        stage.setTitle(AcercaDe.NOMBRE + " - Inicio de sesion");
         stage.setScene(scene);
         stage.show();
     }

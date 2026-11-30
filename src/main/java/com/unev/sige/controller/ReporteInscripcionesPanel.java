@@ -1,5 +1,6 @@
 package com.unev.sige.controller;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.app.SesionActual;
 import com.unev.sige.data.PermisoDenegadoException;
 import com.unev.sige.data.ReporteDAO;
@@ -131,7 +132,7 @@ public final class ReporteInscripcionesPanel extends VBox {
         pagina.setPrefWidth(760);
         pagina.setMinWidth(760);
         pagina.setMaxWidth(760);
-        Label marca = new Label("SIGE · SISTEMA DE GESTIÓN EDUCATIVA");
+        Label marca = new Label(AcercaDe.NOMBRE.toUpperCase(java.util.Locale.ROOT) + " · SISTEMA DE GESTIÓN EDUCATIVA");
         marca.getStyleClass().add("strong-text");
         Label titulo = new Label("REPORTE DE INSCRIPCIONES");
         titulo.getStyleClass().add("report-title");
