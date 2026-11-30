@@ -43,4 +43,11 @@ class PlanesWebTest {
         assertTrue(h.contains("plan-exceso"));
         assertTrue(h.contains("Excede el límite del plan"));
     }
+
+    @Test
+    void muestraLosPreciosEnDolares() {
+        String h = PlanesWeb.pagina(Rol.ADMIN, ACTUAL, 10, "t", null);
+        assertTrue(h.contains("<span>US$</span> 50"));
+        assertFalse(h.contains("RD$"));
+    }
 }
