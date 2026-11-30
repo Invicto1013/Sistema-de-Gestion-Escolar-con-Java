@@ -8,6 +8,10 @@ import com.unev.sige.model.SuscripcionCentro;
 /** HTML de «Planes de servicio». Sin estado: se prueba sin servidor ni base de datos. */
 final class PlanesWeb {
 
+    /** Icono de pantalla en trazo fino, igual para todos los planes; el plan vigente se resalta con el nombre en negrita. */
+    private static final String ICONO = "<svg viewBox='0 0 64 48' width='64' height='48' fill='none' stroke='currentColor' stroke-width='3' "
+            + "stroke-linecap='square'><rect x='10' y='4' width='44' height='30'/><path d='M2 42h60'/></svg>";
+
     private PlanesWeb() { }
 
     /**
@@ -19,22 +23,23 @@ final class PlanesWeb {
         PlanServicio vigente = actual == null ? null : CatalogoPlanes.buscar(actual.codigoPlan()).orElse(null);
         boolean cambia = CatalogoPlanes.puedeCambiar(rol);
         StringBuilder b = new StringBuilder(4096);
-        b.append("<section class='card plan-hero'><div class='eyebrow'>SUSCRIPCIÓN</div><h1>💳 Planes de servicio</h1>")
-                .append("<p>Elige el plan que mejor se ajusta al tamaño del centro. Los límites son informativos: ")
+        b.append("<section class='card plan-hero'><div class='eyebrow'>SUSCRIPCIÓN</div><h1>Planes de servicio</h1><hr class='plan-linea'>")
+                .append("<p>Elige el plan ideal para el tamaño de tu centro. Los límites son informativos: ")
                 .append("no bloquean a nadie, avisan cuándo conviene subir de plan.</p></section>");
         if (aviso != null && !aviso.isEmpty()) b.append("<section class='card plan-aviso' role='status'>").append(HerramientasWeb.esc(aviso)).append("</section>");
         if (vigente != null) b.append(actual(vigente, actual, usuarios));
         else b.append("<section class='card plan-aviso' role='status'>Aún no hay un plan registrado. Ejecuta sql/fase_planes_servicio.sql en la base de datos para activarlo.</section>");
-        b.append("<div class='plan-rejilla'>");
+        b.append("<div class='plan-rejilla' role='list'>");
         int i = 0;
         for (PlanServicio p : CatalogoPlanes.todos()) {
             boolean esActual = vigente != null && vigente.codigo().equals(p.codigo());
-            b.append("<article class='card plan-tarjeta").append(esActual ? " plan-actual" : "").append("' style='--acento:").append(p.acento())
+            b.append("<article role='listitem' class='plan-tarjeta").append(esActual ? " plan-actual" : "").append("' style='--acento:").append(p.acento())
                     .append(";--i:").append(i++).append("'>");
             if (esActual) b.append("<span class='plan-etiqueta'>Plan actual</span>");
-            b.append("<div class='plan-icono' aria-hidden='true'>").append(p.icono()).append("</div><h2>").append(HerramientasWeb.esc(p.nombre())).append("</h2>")
-                    .append("<p class='plan-resumen'>").append(HerramientasWeb.esc(p.resumen())).append("</p>")
-                    .append("<p class='plan-precio'><span>RD$</span> ").append(CatalogoPlanes.precio(p.precioMensual())).append("<small> / mes</small></p><ul>");
+            b.append("<div class='plan-icono' aria-hidden='true'>").append(ICONO).append("</div><h2>").append(HerramientasWeb.esc(p.nombre())).append("</h2>")
+                    .append("<p class='plan-precio'><span>RD$</span> ").append(CatalogoPlanes.precio(p.precioMensual())).append("<small> / mes</small></p>")
+                    .append("<p class='plan-usuarios'>").append(p.ilimitado() ? "Usuarios sin límite" : p.maxUsuarios() + " usuarios").append("</p>")
+                    .append("<p class='plan-resumen'>").append(HerramientasWeb.esc(p.resumen())).append("</p><ul>");
             for (String linea : p.incluye()) b.append("<li>").append(HerramientasWeb.esc(linea)).append("</li>");
             b.append("</ul>");
             if (cambia && !esActual) {
