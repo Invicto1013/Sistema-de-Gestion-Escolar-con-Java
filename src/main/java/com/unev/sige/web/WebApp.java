@@ -194,6 +194,10 @@ public final class WebApp {
                     case "/cambiar-rol" -> page(x,s,changeRolePage(s,x.getRequestURI().getRawQuery(),null));
                     case "/vinculaciones" -> page(x,s,parentLinksAdminPage(s,x.getRequestURI().getRawQuery(),null));
                     case "/crear-profesor" -> page(x,s,createTeacherPage(s,x.getRequestURI().getRawQuery(),null));
+                    case "/acceso-qr" -> {
+                        String base = AccesoQr.urlBase(env("SIGE_URL_PUBLICA", ""), x.getRequestHeaders().getFirst("Host"), esHttps(x));
+                        page(x, s, shell("Entrar con QR", AccesoQr.cuerpo(base, base == null ? "" : qrData(base)), s.user != null, s.user == null ? "" : s.user.getNombreCompleto()));
+                    }
                     case "/acerca" -> page(x,s,shell("Acerca de SIGE",AcercaWeb.cuerpo(),s.user!=null,s.user==null?"":s.user.getNombreCompleto()));
                     case "/crear-personal" -> page(x,s,createStaffPage(s,x.getRequestURI().getRawQuery(),null));
                     case "/mis-hijos" -> page(x,s,parentChildrenPage(s));
@@ -557,7 +561,7 @@ public final class WebApp {
                 + "<p>Ingresa con tu correo y contraseña para continuar.</p><form method='post' action='/login'>"
                 + hiddenCsrf(s) + "<label>Correo electrónico<input name='correo' type='email' autocomplete='username' required></label>"
                 + "<label>Contraseña<input name='contrasena' type='password' autocomplete='current-password' required></label>"
-                + "<button class='primary' type='submit'>Iniciar sesión</button></form><p class='hint'>¿No tienes cuenta? <a class='text-link inline-link' href='/registro'>Crear registro</a></p><p class='hint'>Las cuentas de profesor las crea la administración.</p></section></div>", false, "");
+                + "<button class='primary' type='submit'>Iniciar sesión</button></form><p class='hint'>¿No tienes cuenta? <a class='text-link inline-link' href='/registro'>Crear registro</a></p><p class='hint'>Las cuentas de profesor las crea la administración.</p>" + AccesoQr.enlace() + "</section></div>", false, "");
         try {
             DashboardDAO.Datos data = new DashboardDAO().cargar(s.user.getRol(), s.user.getId());
             DashboardDAO.Indicadores i = data.indicadores();
