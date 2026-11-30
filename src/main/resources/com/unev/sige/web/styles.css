@@ -458,3 +458,25 @@ html .plan-hero.card,html[data-tema] .plan-hero.card{background:transparent!impo
 .plan-etiqueta{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:2px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:700px){.plan-tarjeta{border-left:0;border-top:1px solid rgba(120,130,150,.4)}.plan-tarjeta:first-child{border-top:0}}
 @media(prefers-reduced-motion:reduce){.plan-tarjeta,.plan-hero{animation:none}}
+
+/* Barra superior clara: logo a la izquierda, enlaces en mayúsculas ligeras y la página actual en azul */
+:root{--tb-fg:#374151;--tb-soft:#6b7280;--tb-accent:#2563eb;--tb-line:#e5e7eb;--tb-btn:#9ca3af;--tb-menu:#fff}
+html[data-tema=oscuro]:not([data-vision=contraste]),html[data-vision=contraste],html[data-vision=daltonismo]{--tb-fg:#e4edf5;--tb-soft:#cbd8e6;--tb-accent:#8dd4ce;--tb-line:#ffffff30;--tb-btn:#ffffff70;--tb-menu:var(--navy)}
+@media (prefers-color-scheme:dark){html[data-tema=auto]:not([data-vision=contraste]){--tb-fg:#e4edf5;--tb-soft:#cbd8e6;--tb-accent:#8dd4ce;--tb-line:#ffffff30;--tb-btn:#ffffff70;--tb-menu:var(--navy)}}
+.topbar{background:#fff;color:var(--tb-fg);border-bottom:1px solid var(--tb-line);box-shadow:0 1px 8px rgba(23,50,77,.08)}
+.brand{color:var(--navy);font-size:1.05rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.top-nav{background:var(--tb-menu)}
+.top-nav a,.public-nav a{color:var(--tb-fg);text-decoration:none;text-transform:uppercase;letter-spacing:.1em;font-size:.8rem;font-weight:400}
+.top-nav a{border-bottom-color:var(--tb-line)}
+.top-nav a:hover,.public-nav a:hover{color:var(--tb-accent);text-decoration:none}
+.top-nav a[aria-current=page],.public-nav a[aria-current=page]{color:var(--tb-accent);font-weight:600;text-decoration:none}
+.public-nav{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(14px,2.6vw,36px);margin-left:auto}
+.public-nav+.ajustes{margin-left:clamp(10px,2vw,24px)}
+.menu-toggle{border-color:var(--tb-btn);color:var(--tb-fg)}.menu-toggle:hover,.menu-toggle:focus-visible{background:rgba(120,130,150,.16)}
+.ajustes .tema-toggle a,.ajustes .ayuda-link,.vision-menu>summary{border-color:var(--tb-btn);color:var(--tb-fg)}
+.ajustes .tema-toggle a:hover,.ajustes .ayuda-link:hover,.vision-menu>summary:hover,.vision-menu[open]>summary{background:rgba(120,130,150,.16)}
+.quiet{border-color:var(--tb-btn);color:var(--tb-fg)}.quiet:hover{background:rgba(120,130,150,.16)}
+.account,.top-note{color:var(--tb-fg)}
+.topbar :focus-visible{outline-color:var(--tb-accent)}
+.top-nav .stop-form{border-top-color:var(--tb-line)}
+@media(max-width:700px){.topbar:has(.public-nav){flex-wrap:wrap;height:auto;padding-block:10px;row-gap:8px}.topbar:has(.public-nav) .public-nav{order:3;width:100%;margin:0;justify-content:center;gap:10px 18px}.topbar:has(.public-nav) .ajustes{margin-left:auto}}
