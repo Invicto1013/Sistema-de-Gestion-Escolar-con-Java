@@ -7,6 +7,7 @@
 | v1.3.0 | — | Extensiones escolares: anuncios, horarios, conducta, boleta oficial y carnet con QR; seguridad por rol; JaCoCo 0.8.15 (ver `docs/NOVEDADES_v1.3.0.md`). |
 | v1.4.0 | 2026-11-13 | Roles director/a y secretario/a; creación de personal por el administrador; avisos por correo (Brevo/SMTP/manual); icono ❓ «Acerca de»; menú de escritorio desplazable; migración a TiDB Cloud. |
 | v1.4.1 | 2026-11-29 | Estabilidad y agilidad (10 mejoras, ver `docs/ESTABILIDAD_AGILIDAD.md`); el ejecutable incluye los scripts de base de datos y los aplica solo. |
+| v1.4.2 | 2026-11-30 | Entrar a la web con un código QR (`/acceso-qr`, ver `docs/ACCESO_QR.md`). |
 | Aula v1.1.0 | pendiente de publicar | Dominó para dos jugadores en línea; icono ❓ «Acerca de» (repositorio `sige-aula`). |
 
 Completar las fechas vacías con `git log --date=short --format="%ad %h %s"` y `git tag`.
