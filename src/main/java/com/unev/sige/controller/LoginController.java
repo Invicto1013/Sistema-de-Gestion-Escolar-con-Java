@@ -1,5 +1,6 @@
 package com.unev.sige.controller;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.app.Navegacion;
 import com.unev.sige.app.SesionActual;
 import com.unev.sige.data.SesionDAO;
@@ -120,7 +121,7 @@ public class LoginController {
     @FXML
     private void onIrARegistro(ActionEvent event) {
         try {
-            Navegacion.irA((Node) event.getSource(), "registro.fxml", "SIGE - Registro de Usuario");
+            Navegacion.irA((Node) event.getSource(), "registro.fxml", AcercaDe.NOMBRE + " - Registro de Usuario");
         } catch (IOException e) {
             e.printStackTrace();
             mostrarError("No se pudo abrir la pantalla de registro.");
@@ -146,7 +147,7 @@ public class LoginController {
         SesionActual.iniciar(usuario, sesion);
 
         try {
-            Navegacion.irA(btnIniciarSesion, "dashboard.fxml", "SIGE - Panel principal");
+            Navegacion.irA(btnIniciarSesion, "dashboard.fxml", AcercaDe.NOMBRE + " - Panel principal");
         } catch (IOException e) {
             e.printStackTrace();
             if (sesion != null) {

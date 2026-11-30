@@ -16,7 +16,7 @@
         <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
     </padding>
 
-    <Label text="SIGE - Sistema Integral de Gestión Escolar">
+    <Label text="SIGE Education RD - Sistema Integral de Gestión Escolar">
         <font>
             <Font name="System Bold" size="18.0" />
         </font>
