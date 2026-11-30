@@ -183,7 +183,7 @@ public final class ConexionBD {
 
         HikariConfig cfg = new HikariConfig();
         cfg.setPoolName("SIGE-Pool");
-        cfg.setJdbcUrl(url);
+        cfg.setJdbcUrl(UrlJdbc.conTiempos(url));
         cfg.setUsername(usuario);
         cfg.setPassword(clave == null ? "" : clave);
         int maximo = tamanoPool(valor("SIGE_DB_POOL_SIZE", "db.pool.size"));
@@ -224,12 +224,37 @@ public final class ConexionBD {
      */
     public static Connection obtener() throws SQLException {
         try {
-            return pool().getConnection();
+            // Un segundo intento cubre a la base que "despierta" (Aiven/TiDB); credenciales malas fallan de inmediato.
+            return Reintentos.ejecutar(() -> pool().getConnection(), 2, 1_000,
+                    Reintentos::esFallaTransitoria, Thread::sleep);
         } catch (SQLTransientConnectionException e) {
             throw new SQLException("No se pudo conectar con la base de datos a tiempo. Revisa que MySQL "
                     + "este encendido (en Aiven puede estar apagado por inactividad), la red y las "
                     + "credenciales. Detalle: " + e.getMessage(), e);
+        } catch (SQLException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new SQLException(e.getMessage(), e);
         }
+    }
+
+    /**
+     * Abre y devuelve una conexión en un hilo aparte, para que el pool ya esté listo cuando el usuario escriba
+     * su contraseña. Si falla no pasa nada: el error real saldrá en la primera consulta.
+     */
+    public static Thread precalentar() {
+        Thread t = new Thread(() -> {
+            try (Connection c = obtener()) {
+                c.isValid(2);
+            } catch (SQLException | RuntimeException ignorado) {
+                // sin base configurada o dormida: se informará al consultar
+            }
+        }, "SIGE-Precalentar");
+        t.setDaemon(true);
+        t.start();
+        return t;
     }
 
     /** true si hay direccion y usuario de base de datos (por variable de entorno o archivo). No abre conexion. */

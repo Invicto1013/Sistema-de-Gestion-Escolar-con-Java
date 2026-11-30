@@ -25,6 +25,12 @@ public class App extends Application {
             javafx.application.Platform.exit();
             return;
         }
+        // Tareas de arranque en segundo plano: no retrasan la ventana de inicio de sesión.
+        ConexionBD.precalentar();
+        if (com.unev.sige.data.MigracionesBD.habilitadas()) {
+            com.unev.sige.data.MigracionesBD.aplicarEnSegundoPlano();
+        }
+        com.unev.sige.data.Diagnostico.registrarEnSegundoPlano();
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/unev/sige/view/login.fxml"));
         Parent root = loader.load();
 

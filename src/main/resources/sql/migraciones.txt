@@ -1,0 +1,14 @@
+# Scripts de esquema que el ejecutable aplica solos al arrancar (en este orden).
+# Todos son repetibles. Requieren la estructura inicial (sql/sige_completo.sql).
+# fase_registro_aprobacion.sql no está aquí porque su ALTER no es repetible.
+fase4_gestion_usuarios.sql
+fase5_2fa.sql
+fase6_seguridad_login.sql
+fase_sesiones_web.sql
+fase_periodos_auditoria.sql
+fase_extensiones_escolares.sql
+fase_curriculo_grados.sql
+aula_virtual.sql
+fase_aula_archivos.sql
+fase_herramientas_escolares.sql
+fase_planes_servicio.sql

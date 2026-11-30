@@ -13,6 +13,13 @@ echo == 1/3 Compilando y creando el JAR ejecutable ==
 call mvn -B -q clean package -DskipTests
 if errorlevel 1 ( echo [ERROR] Fallo Maven & exit /b 1 )
 
+echo == Verificando que el JAR incluya todas las mejoras ==
+jar tf target\sige-%VERSION%.jar > target\contenido-jar.txt
+for %%F in (sql/migraciones.txt sql/fase_planes_servicio.sql sql/aula_virtual.sql com/unev/sige/data/MigracionesBD.class com/unev/sige/data/ScriptSql.class com/unev/sige/web/CompresionWeb.class com/unev/sige/controller/ConfiguracionInicialDialog.class) do (
+  findstr /c:"%%F" target\contenido-jar.txt >nul
+  if errorlevel 1 ( echo [ERROR] Falta en el JAR: %%F & exit /b 1 )
+)
+
 echo == 2/3 Preparando carpeta de entrega ==
 if exist target\entrega rmdir /s /q target\entrega
 mkdir target\entrega

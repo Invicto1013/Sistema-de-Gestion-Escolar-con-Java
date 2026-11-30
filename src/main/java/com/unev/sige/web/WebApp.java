@@ -123,6 +123,19 @@ public final class WebApp {
         EXECUTOR = Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors()));
         SERVER.setExecutor(EXECUTOR);
         SERVER.start();
+        // Cierre ordenado cuando la plataforma detiene el servicio (Render envía SIGTERM al redesplegar):
+        // deja terminar las peticiones en curso unos segundos y libera el pool de conexiones.
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try { SERVER.stop(2); } catch (RuntimeException ignorado) { /* ya detenido */ }
+            EXECUTOR.shutdown();
+            try { EXECUTOR.awaitTermination(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            EXECUTOR.shutdownNow();
+        }, "sige-web-cierre-ordenado"));
+        com.unev.sige.data.ConexionBD.precalentar();
+        if ("true".equalsIgnoreCase(com.unev.sige.data.ConexionBD.configuracion("SIGE_AUTO_MIGRAR", "auto.migrar"))) {
+            com.unev.sige.data.MigracionesBD.aplicarEnSegundoPlano();   // en la web solo si se pide expresamente
+        }
+        com.unev.sige.data.Diagnostico.registrarEnSegundoPlano();
         Thread limpieza = new Thread(() -> {
             try { new AulaDAO().limpiarArchivosHuerfanos(); } catch (SQLException ignored) { /* la tabla puede no existir aún */ }
         }, "SIGE-Limpieza-Aula");
@@ -2749,18 +2762,25 @@ public final class WebApp {
     }
 
     private static void css(HttpExchange x) throws IOException {
-        String css;
-        try (var in=WebApp.class.getResourceAsStream("/com/unev/sige/web/styles.css")) {
-            if(in==null){send(x,404,"text/plain","No se encontró la hoja de estilos");return;}
-            css=new String(in.readAllBytes(),StandardCharsets.UTF_8);
+        RecursosEstaticos.Recurso css=RecursosEstaticos.cargar(WebApp.class,"/com/unev/sige/web/styles.css");
+        if(css==null){send(x,404,"text/plain","No se encontró la hoja de estilos");return;}
+        // Se guarda en memoria y el navegador la revalida con ETag: si no cambió, responde 304 sin cuerpo.
+        x.getResponseHeaders().set("ETag",css.etag());
+        x.getResponseHeaders().set("Cache-Control","public, max-age=0, must-revalidate");
+        if(RecursosEstaticos.coincide(x.getRequestHeaders().getFirst("If-None-Match"),css.etag())){
+            x.sendResponseHeaders(304,-1);return;
         }
-        send(x,200,"text/css; charset=utf-8",css);
+        send(x,200,"text/css; charset=utf-8",RecursosEstaticos.comoTexto(css));
     }
     private static String manifest(){return "{\"id\":\"/\",\"name\":\"SIGE - Sistema de Gestión Educativa\",\"short_name\":\"SIGE\",\"description\":\"Portal académico SIGE\",\"start_url\":\"/\",\"scope\":\"/\",\"display\":\"standalone\",\"background_color\":\"#f3f6fa\",\"theme_color\":\"#17324d\",\"icons\":[{\"src\":\"/icon.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\",\"purpose\":\"any maskable\"}]}";}
     private static String serviceWorker(){return "const CACHE='sige-ui-v14';const ASSETS=['/styles.css','/icon.svg','/logo.svg','/login-hero.svg','/dashboard-hero.svg','/manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname==='/'||u.pathname==='/2fa'||u.pathname==='/password')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});";}
     private static String icon(){return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' role='img' aria-label='SIGE'> <rect width='512' height='512' rx='112' fill='#17324d'/> <path d='M256 196C204 166 146 164 100 184v176c46-18 104-16 156 14z' fill='#ffffff'/> <path d='M256 196c52-30 110-32 156-12v176c-46-18-104-16-156 14z' fill='#d6ece9'/> <path d='M256 196v178' stroke='#17324d' stroke-width='9' stroke-linecap='round'/> <g stroke='#0f766e' stroke-width='12' stroke-linecap='round' fill='none'> <path d='M140 238c34-10 68-6 88 6'/><path d='M140 282c34-10 68-6 88 6'/> <path d='M372 238c-34-10-68-6-88 6'/><path d='M372 282c-34-10-68-6-88 6'/> </g> <path d='M256 74l14 38 38 14-38 14-14 38-14-38-38-14 38-14z' fill='#ef6530'/> </svg>";}
     private static void send(HttpExchange x,int status,String type,String body)throws IOException{
-        byte[] data=body.getBytes(StandardCharsets.UTF_8); x.getResponseHeaders().set("Content-Type",type); if("HEAD".equalsIgnoreCase(x.getRequestMethod())){x.sendResponseHeaders(status,-1);return;}x.sendResponseHeaders(status,data.length);x.getResponseBody().write(data);
+        byte[] data=body.getBytes(StandardCharsets.UTF_8); x.getResponseHeaders().set("Content-Type",type); if("HEAD".equalsIgnoreCase(x.getRequestMethod())){x.sendResponseHeaders(status,-1);return;}
+        if(CompresionWeb.conviene(x.getRequestHeaders().getFirst("Accept-Encoding"),type,data.length)){
+            data=CompresionWeb.comprimir(data);x.getResponseHeaders().set("Content-Encoding","gzip");x.getResponseHeaders().add("Vary","Accept-Encoding");
+        }
+        x.sendResponseHeaders(status,data.length);x.getResponseBody().write(data);
     }
     /** Guarda el modo de visión (normal, daltonismo, contraste) en una cookie y vuelve a la página de origen. */
     private static void cambiarVision(HttpExchange x)throws IOException{
