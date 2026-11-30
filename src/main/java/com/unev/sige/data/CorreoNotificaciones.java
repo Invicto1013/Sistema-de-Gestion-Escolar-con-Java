@@ -1,5 +1,6 @@
 package com.unev.sige.data;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.model.Profesor;
 import com.unev.sige.model.Estudiante;
 import com.unev.sige.model.Padre;
@@ -98,7 +99,7 @@ public final class CorreoNotificaciones {
     private static void enviarPorApi(String correo, String nombre, String asunto, String texto) throws MessagingException {
         String clave = configuracion("SIGE_BREVO_API_KEY", "mail.api.key").trim();
         String remitente = configuracion("SIGE_MAIL_FROM", "mail.from").trim();
-        String nombreRem = valor("SIGE_MAIL_FROM_NAME", "mail.from.name", "SIGE");
+        String nombreRem = valor("SIGE_MAIL_FROM_NAME", "mail.from.name", AcercaDe.NOMBRE);
         try {
             java.net.http.HttpClient cliente = java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(10)).build();
             java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder(java.net.URI.create("https://api.brevo.com/v3/smtp/email"))

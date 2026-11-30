@@ -1,5 +1,6 @@
 package com.unev.sige.controller;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.app.Navegacion;
 import com.unev.sige.app.SesionActual;
 import com.unev.sige.data.SesionDAO;
@@ -369,7 +370,7 @@ public class DashboardController {
             usuario.cambiarContrasena(resultado.get().nueva());
             usuario.setDebeCambiarContrasena(false);
             Alert alerta = new Alert(Alert.AlertType.INFORMATION, "Tu contraseña se actualizó correctamente.");
-            alerta.setTitle("SIGE");
+            alerta.setTitle(AcercaDe.NOMBRE);
             alerta.setHeaderText(null);
             Dialogos.aplicarEstilos(alerta);
             alerta.showAndWait();
@@ -635,7 +636,7 @@ public class DashboardController {
 
     private void volverALogin() {
         try {
-            Navegacion.irA(lblBienvenida, "login.fxml", "SIGE - Inicio de sesion");
+            Navegacion.irA(lblBienvenida, "login.fxml", AcercaDe.NOMBRE + " - Inicio de sesion");
         } catch (IOException e) {
             e.printStackTrace();
         }

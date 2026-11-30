@@ -1,5 +1,6 @@
 package com.unev.sige.controller;
 
+import com.unev.sige.model.AcercaDe;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -48,7 +49,7 @@ final class Dialogos {
 
     static void error(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje, ButtonType.OK);
-        alerta.setTitle("SIGE");
+        alerta.setTitle(AcercaDe.NOMBRE);
         alerta.setHeaderText(null);
         aplicarEstilos(alerta);
         alerta.showAndWait();
@@ -56,7 +57,7 @@ final class Dialogos {
 
     static void informacion(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.INFORMATION, mensaje, ButtonType.OK);
-        alerta.setTitle("SIGE");
+        alerta.setTitle(AcercaDe.NOMBRE);
         alerta.setHeaderText(null);
         aplicarEstilos(alerta);
         alerta.showAndWait();

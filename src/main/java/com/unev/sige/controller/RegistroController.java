@@ -1,5 +1,6 @@
 package com.unev.sige.controller;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.app.Navegacion;
 import com.unev.sige.data.UsuarioDAO;
 import com.unev.sige.data.CorreoNotificaciones;
@@ -212,7 +213,7 @@ public class RegistroController {
     @FXML
     private void onCancelar() {
         try {
-            Navegacion.irA(btnCancelar, "login.fxml", "SIGE - Inicio de sesion");
+            Navegacion.irA(btnCancelar, "login.fxml", AcercaDe.NOMBRE + " - Inicio de sesion");
         } catch (IOException e) {
             e.printStackTrace();
             mostrarError("No se pudo volver a la pantalla de inicio de sesión.");

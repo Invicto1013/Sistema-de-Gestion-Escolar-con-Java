@@ -1,5 +1,6 @@
 package com.unev.sige.controller;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.data.BoletaDAO;
 import com.unev.sige.data.UsuarioDAO;
 import com.unev.sige.data.VinculacionDAO;
@@ -91,7 +92,7 @@ public class BoletaPanel extends VBox {
         tabla.setPrefHeight(330);
         VBox.setVgrow(tabla, Priority.ALWAYS);
 
-        Label encabezado = new Label("SIGE · SISTEMA DE GESTIÓN EDUCATIVA");
+        Label encabezado = new Label(AcercaDe.NOMBRE.toUpperCase(java.util.Locale.ROOT) + " · SISTEMA DE GESTIÓN EDUCATIVA");
         encabezado.getStyleClass().add("strong-text");
         Label titulo = new Label("BOLETA DE CALIFICACIONES");
         titulo.getStyleClass().add("section-title");
@@ -220,7 +221,7 @@ public class BoletaPanel extends VBox {
         pagina.setMaxWidth(500);
         pagina.getStyleClass().add("report-paper");
 
-        Label institucion = new Label("SIGE · SISTEMA DE GESTIÓN EDUCATIVA");
+        Label institucion = new Label(AcercaDe.NOMBRE.toUpperCase(java.util.Locale.ROOT) + " · SISTEMA DE GESTIÓN EDUCATIVA");
         institucion.getStyleClass().add("strong-text");
         Label titulo = new Label("BOLETA DE CALIFICACIONES");
         titulo.getStyleClass().add("section-title");
