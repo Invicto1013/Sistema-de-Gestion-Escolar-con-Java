@@ -2586,7 +2586,7 @@ public final class WebApp {
         if("ADMIN".equals(role)||"DIRECTOR".equals(role)||"SECRETARIA".equals(role))academicLink+="<a href='/personal-carnets'>Carnets del personal</a>";
         String nav = logged ? "<header class='topbar'><a class='brand' href='/'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>"+AcercaDe.NOMBRE_CORTO+"</a><button class='menu-toggle' type='button' aria-controls='main-navigation' aria-expanded='false' aria-label='Abrir menú'>☰</button><nav class='top-nav' id='main-navigation' aria-label='Navegación principal'><a href='/'>Inicio</a><a href='/perfil'>Mi perfil</a>"+academicLink+"<a href='/reporte-inscripciones'>Reporte</a>"+stop+"</nav>"+ajustes+"<div class='account'><span>"+esc(name)+"</span><form method='post' action='/logout'>"
                 +"<input type='hidden' name='_csrf' value='"+esc(currentCsrf())+"'><button class='quiet' type='submit'>Cerrar sesión</button></form>"+"</div></header>"
-                : "<header class='topbar'><a class='brand' href='/'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>"+AcercaDe.NOMBRE_CORTO+"</a><span class='top-note'>Sistema de gestión educativa</span>"+ajustes+"</header>";
+                : "<header class='topbar'><a class='brand' href='/'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>"+AcercaDe.NOMBRE_CORTO+"</a><nav class='public-nav' aria-label='Navegación pública'><a href='/'>Inicio</a><a href='/acerca'>Acerca de</a><a href='/acceso-qr'>Acceso QR</a><a href='/registro'>Registro</a></nav>"+ajustes+"</header>";
         nav = Accesibilidad.marcarPaginaActual(nav, PATH_REQUEST.get());
         nav = IconosWeb.agregar(nav);
         body = Accesibilidad.mejorar(body);
