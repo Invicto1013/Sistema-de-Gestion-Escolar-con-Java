@@ -44,4 +44,11 @@ class CatalogoPlanesTest {
     void elPrecioLlevaSeparadorDeMiles() {
         assertEquals("6,500", CatalogoPlanes.precio(6500));
     }
+
+    @Test
+    void losPreciosEstanEnDolares() {
+        assertEquals(40, CatalogoPlanes.buscar("ESENCIAL").orElseThrow().precioMensual());
+        assertEquals(105, CatalogoPlanes.buscar("ESTANDAR").orElseThrow().precioMensual());
+        assertEquals(245, CatalogoPlanes.buscar("INSTITUCIONAL").orElseThrow().precioMensual());
+    }
 }

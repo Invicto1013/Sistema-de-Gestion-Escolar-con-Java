@@ -3,7 +3,7 @@ package com.unev.sige.model;
 import java.util.List;
 
 /**
- * Plan de suscripción del software. Los precios son de referencia (RD$ por mes) y se ajustan aquí.
+ * Plan de suscripción del software. Los precios son de referencia (US$ por mes) y se ajustan aquí.
  * {@code maxUsuarios} = 0 significa sin límite.
  */
 public record PlanServicio(String codigo, String nombre, String icono, String acento, int precioMensual,

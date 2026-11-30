@@ -37,7 +37,7 @@ final class PlanesWeb {
                     .append(";--i:").append(i++).append("'>");
             if (esActual) b.append("<span class='plan-etiqueta'>Plan actual</span>");
             b.append("<div class='plan-icono' aria-hidden='true'>").append(ICONO).append("</div><h2>").append(HerramientasWeb.esc(p.nombre())).append("</h2>")
-                    .append("<p class='plan-precio'><span>RD$</span> ").append(CatalogoPlanes.precio(p.precioMensual())).append("<small> / mes</small></p>")
+                    .append("<p class='plan-precio'><span>US$</span> ").append(CatalogoPlanes.precio(p.precioMensual())).append("<small> / mes</small></p>")
                     .append("<p class='plan-usuarios'>").append(p.ilimitado() ? "Usuarios sin límite" : p.maxUsuarios() + " usuarios").append("</p>")
                     .append("<p class='plan-resumen'>").append(HerramientasWeb.esc(p.resumen())).append("</p><ul>");
             for (String linea : p.incluye()) b.append("<li>").append(HerramientasWeb.esc(linea)).append("</li>");
