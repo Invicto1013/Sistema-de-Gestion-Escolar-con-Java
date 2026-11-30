@@ -40,6 +40,16 @@
                     <exclude>config.properties</exclude>
                 </excludes>
             </resource>
+            <!-- Scripts de esquema dentro del ejecutable: MigracionesBD los aplica en una PC nueva.
+                 Solo los listados en src/main/resources/sql/migraciones.txt (nunca respaldos ni datos). -->
+            <resource>
+                <directory>sql</directory>
+                <targetPath>sql</targetPath>
+                <includes>
+                    <include>fase*.sql</include>
+                    <include>aula_virtual.sql</include>
+                </includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>
