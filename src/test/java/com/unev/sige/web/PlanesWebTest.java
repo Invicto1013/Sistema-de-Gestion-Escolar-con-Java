@@ -47,7 +47,7 @@ class PlanesWebTest {
     @Test
     void muestraLosPreciosEnDolares() {
         String h = PlanesWeb.pagina(Rol.ADMIN, ACTUAL, 10, "t", null);
-        assertTrue(h.contains("<span>US$</span> 105"));
+        assertTrue(h.contains("<span>US$</span> 50"));
         assertFalse(h.contains("RD$"));
     }
 }
