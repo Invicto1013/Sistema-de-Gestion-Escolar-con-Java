@@ -55,7 +55,8 @@ public final class CatalogoHerramientas {
     private static final java.util.Map<String, Set<String>> NO_SE_GUARDAN =
             java.util.Map.of("retiro-estudiante", Set.of("cedula", "pin", "pinIngresado"),
                     "control-visitantes", Set.of("nombre", "documento"),
-                    "protocolo-acoso", Set.of("descripcion"));
+                    "protocolo-acoso", Set.of("descripcion"),
+                    "cuadro-honor", Set.of("estudiantes"));
 
     public static boolean noSeGuarda(String herramientaId, String campo) {
         return NO_SE_GUARDAN.getOrDefault(herramientaId, Set.of()).contains(campo);
@@ -826,6 +827,83 @@ public final class CatalogoHerramientas {
                     var r = CalculadorTasaPromocionGrado.calcular(e.ent("promovidos"), e.ent("repitentes"), e.ent("retirados"));
                     return "Matriculados: " + r.totalMatriculados() + "\nPromoción: " + r.tasaPromocion() + " %\nRepitencia: "
                             + r.tasaRepitencia() + " %\nDeserción: " + r.tasaDesercion() + " %";
+                }));
+
+        // ---------- Mejoras académicas (5) ----------
+        l.add(herramienta("nota-necesaria", ACADEMICO, "Nota necesaria en el examen final", "Cuánto hay que sacar en el final para aprobar la asignatura.",
+                roles(ESTUDIANTE, PADRE, PROFESOR, DIRECTOR),
+                List.of(num("parcial1", "Nota del parcial 1 (0-100)", "72"), num("parcial2", "Nota del parcial 2 (0-100)", "65")),
+                e -> {
+                    var r = CalculadorNotaNecesaria.calcular(e.dbl("parcial1"), e.dbl("parcial2"));
+                    String base = EscalaCalificaciones.descripcionFormula() + "\nNota mínima para aprobar: " + EscalaCalificaciones.NOTA_MINIMA_APROBAR;
+                    return switch (r.situacion()) {
+                        case YA_APROBADO -> "Ya tiene la asignatura aprobada con los parciales (cualquier nota en el final).\n" + base;
+                        case POSIBLE -> "Necesita al menos " + r.notaNecesaria() + " en el examen final.\nCon 100 en el final llegaría a " + r.maximoPosible() + ".\n" + base;
+                        case IMPOSIBLE -> "No alcanza aprobar solo con el final (haría falta " + r.notaNecesaria() + ").\nLo máximo posible es " + r.maximoPosible()
+                                + ". Corresponde consultar la recuperación.\n" + base;
+                    };
+                }));
+
+        l.add(herramienta("cuadro-honor", ACADEMICO, "Cuadro de honor", "Ordena a los mejores promedios con conducta limpia; los empates comparten puesto.",
+                roles(PROFESOR, DIRECTOR, SECRETARIA),
+                List.of(lista("estudiantes", "Una por línea: nombre;promedio;faltas de conducta",
+                                "Ana Pérez;96.5;0\nLuis Gómez;94;1\nMaría Díaz;96.5;0\nJosé Ramos;88;0"),
+                        num("minimo", "Promedio mínimo", "90"), ent("faltas", "Faltas de conducta permitidas", "0"), ent("cupos", "Puestos del cuadro", "3")),
+                e -> {
+                    List<CalculadorCuadroHonor.Aspirante> aspirantes = new ArrayList<>();
+                    for (String linea : e.lineas("estudiantes")) {
+                        String[] p = linea.split(";");
+                        if (p.length != 3) throw new IllegalArgumentException("Formato de línea no válido: " + linea);
+                        try {
+                            aspirantes.add(new CalculadorCuadroHonor.Aspirante(p[0].trim(), new BigDecimal(p[1].trim().replace(',', '.')), Integer.parseInt(p[2].trim())));
+                        } catch (NumberFormatException x) {
+                            throw new IllegalArgumentException("Promedio o faltas no numéricos en: " + linea);
+                        }
+                    }
+                    var r = CalculadorCuadroHonor.calcular(aspirantes, e.dec("minimo"), e.ent("faltas"), e.ent("cupos"));
+                    StringBuilder sb = new StringBuilder("Evaluados: " + r.evaluados() + "   Sin méritos: " + r.sinMeritos());
+                    if (r.cuadro().isEmpty()) sb.append("\nNadie cumple los requisitos del cuadro de honor.");
+                    for (var p : r.cuadro()) sb.append("\n").append(p.puesto()).append(". ").append(p.nombre()).append(" — ").append(p.promedio());
+                    return sb.toString();
+                }));
+
+        l.add(herramienta("choque-horarios", ACADEMICO, "Choque de horarios", "Detecta si dos bloques de clase del mismo día se solapan.",
+                roles(PROFESOR, DIRECTOR, SECRETARIA),
+                List.of(hora("inicioA", "Bloque actual: inicio", "08:00"), hora("finA", "Bloque actual: fin", "08:45"),
+                        hora("inicioB", "Bloque nuevo: inicio", "08:30"), hora("finB", "Bloque nuevo: fin", "09:15")),
+                e -> {
+                    var r = ValidadorChoqueHorario.evaluar(e.hora("inicioA"), e.hora("finA"), e.hora("inicioB"), e.hora("finB"));
+                    return r.choca() ? "HAY CHOQUE: los bloques coinciden " + r.minutosEnConflicto() + " minuto(s)."
+                            : "Sin choque: los bloques no se solapan.";
+                }));
+
+        l.add(herramienta("promocion-estudiante", ACADEMICO, "Situación de promoción", "Orienta si el estudiante se promueve, va a recuperación o repite (referencial).",
+                roles(DIRECTOR, SECRETARIA, PROFESOR),
+                List.of(ent("total", "Total de asignaturas", "10"), ent("reprobadas", "Asignaturas reprobadas", "1"),
+                        num("asistencia", "Asistencia (%)", "92"), num("promedio", "Promedio general (0-100)", "78")),
+                e -> {
+                    var r = ValidadorPromocionEstudiante.evaluar(e.ent("total"), e.ent("reprobadas"), e.dbl("asistencia"), e.dbl("promedio"));
+                    return "Situación: " + switch (r.situacion()) {
+                        case PROMOVIDO -> "PROMOVIDO";
+                        case RECUPERACION -> "RECUPERACIÓN";
+                        case NO_PROMOVIDO -> "NO PROMOVIDO";
+                    } + "\n" + r.motivo() + "\nReferencial: la decisión final la toma el reglamento del centro.";
+                }));
+
+        l.add(herramienta("conversion-notas", ACADEMICO, "Conversión de notas", "Pasa notas de 0-100 a letra y a la escala de 4.0.",
+                roles(ESTUDIANTE, PADRE, PROFESOR, DIRECTOR, SECRETARIA),
+                List.of(lista("notas", "Notas (0-100, separadas por coma)", "95, 84, 71, 58")),
+                e -> {
+                    List<Double> notas = new ArrayList<>();
+                    StringBuilder sb = new StringBuilder();
+                    for (String n : e.items("notas")) {
+                        double v;
+                        try { v = Double.parseDouble(n.replace(',', '.')); }
+                        catch (NumberFormatException x) { throw new IllegalArgumentException("Nota no válida: " + n); }
+                        notas.add(v);
+                        sb.append(n).append(" → ").append(EscalaCalificaciones.literal(v)).append(" (").append(ConversorNotas.puntos(v)).append(")\n");
+                    }
+                    return sb + "Promedio en escala 4.0: " + ConversorNotas.promedioPuntos(notas) + "\nEquivalencia referencial: A 4.0, B 3.0, C 2.0, D 1.0, F 0.0.";
                 }));
 
         return List.copyOf(l);
