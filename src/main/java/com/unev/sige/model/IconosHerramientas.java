@@ -28,7 +28,8 @@ public final class IconosHerramientas {
             Map.entry("indice-asistencia-semestral", "📆"), Map.entry("inscripcion-nivelacion", "🧩"), Map.entry("planificacion-semanal", "🗒️"),
             Map.entry("capacitacion-docente", "🎓"), Map.entry("horas-suplencia", "🕒"), Map.entry("indice-nutricional", "🍎"),
             Map.entry("control-visitantes", "🪪"), Map.entry("protocolo-acoso", "🤝"), Map.entry("cambio-seccion", "🔀"),
-            Map.entry("tasa-promocion", "📈"));
+            Map.entry("tasa-promocion", "📈"), Map.entry("nota-necesaria", "🎯"), Map.entry("cuadro-honor", "🏆"),
+            Map.entry("choque-horarios", "⚡"), Map.entry("promocion-estudiante", "🎒"), Map.entry("conversion-notas", "🔢"));
 
     private static final Map<String, String> ICONO_GRUPO = Map.of(
             "Académico", "📘", "Docentes", "👩‍🏫", "Bienestar y seguridad", "🛡️",

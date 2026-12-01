@@ -14,6 +14,11 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 |---|---|:-:|:-:|:-:|:-:|:-:|
 | Aptitud física | Académico | ✓ |  | ✓ |  |  |
 | Asistencia semestral | Académico | ✓ |  | ✓ | ✓ | ✓ |
+| Choque de horarios | Académico | ✓ | ✓ | ✓ |  |  |
+| Conversión de notas | Académico | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Cuadro de honor | Académico | ✓ | ✓ | ✓ |  |  |
+| Nota necesaria en el examen final | Académico | ✓ |  | ✓ | ✓ | ✓ |
+| Situación de promoción | Académico | ✓ | ✓ | ✓ |  |  |
 | Convenio de pasantía | Académico | ✓ | ✓ | ✓ | ✓ |  |
 | Créditos académicos | Académico | ✓ | ✓ |  | ✓ |  |
 | Días hábiles del calendario | Académico | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -80,10 +85,17 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 | Equipo de laboratorio (MAC) | Documentos y códigos | ✓ |  | ✓ |  |  |
 
 ## Notas
-- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 66 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
+- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 71 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
 - Pruebas: `CatalogoHerramientasTest`, `HerramientasWebTest` y `ContratosHttpTest` (la web exige sesión).
 - Para agregar una herramienta: crear la regla en `model`, añadir una entrada en `CatalogoHerramientas` con sus roles y una prueba.
 - Las reglas son de apoyo. No sustituyen los reglamentos oficiales ni son expedientes: el PDF indica «solo consulta, sin valor oficial».
+
+## Mejoras académicas añadidas (5)
+- **Nota necesaria en el examen final:** con los pesos de la escala (30 % + 30 % + 40 %) y la nota mínima de 70, dice cuánto hay que sacar en el final o si ya no alcanza.
+- **Cuadro de honor:** ordena por promedio a quienes cumplen el mínimo y las faltas de conducta permitidas; los empates comparten puesto. Los nombres escritos **no se guardan** en los registros.
+- **Choque de horarios:** detecta si dos bloques del mismo día se solapan y por cuántos minutos; un bloque que empieza al terminar otro no choca.
+- **Situación de promoción:** orienta si el estudiante se promueve, va a recuperación (hasta 2 asignaturas reprobadas) o no se promueve (asistencia menor de 75 %). Es referencial: manda el reglamento del centro.
+- **Conversión de notas:** pasa notas de 0-100 a letra (A, B, C, D, F) y a la escala de 4.0 (A 4.0, B 3.0, C 2.0, D 1.0, F 0.0).
 
 ## Registros guardados y PDF
 - **Dónde:** web `/herramientas-registros` (enlace «Mis registros» en cada herramienta) y escritorio, opción «Mis registros».

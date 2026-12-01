@@ -9,6 +9,7 @@
 | v1.4.1 | 2026-11-29 | Estabilidad y agilidad (10 mejoras, ver `docs/ESTABILIDAD_AGILIDAD.md`); el ejecutable incluye los scripts de base de datos y los aplica solo. |
 | v1.4.2 | 2026-11-30 | Entrar a la web con un código QR (`/acceso-qr`, ver `docs/ACCESO_QR.md`). |
 | v1.4.3 | 2026-11-30 | Nombre visible «SIGE Education RD» (ventanas, web, boleta, correo, PWA). Códigos técnicos (SIGE-…), paquetes y .jar no cambian. |
+| v1.4.4 | 2026-12-01 | Cinco mejoras académicas en Herramientas escolares (71 en total): nota necesaria en el final, cuadro de honor, choque de horarios, situación de promoción y conversión de notas. |
 | Aula v1.1.0 | pendiente de publicar | Dominó para dos jugadores en línea; icono ❓ «Acerca de» (repositorio `sige-aula`). |
 
 Completar las fechas vacías con `git log --date=short --format="%ad %h %s"` y `git tag`.
