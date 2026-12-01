@@ -85,7 +85,7 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 | Equipo de laboratorio (MAC) | Documentos y códigos | ✓ |  | ✓ |  |  |
 
 ## Notas
-- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 71 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
+- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 96 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
 - Pruebas: `CatalogoHerramientasTest`, `HerramientasWebTest` y `ContratosHttpTest` (la web exige sesión).
 - Para agregar una herramienta: crear la regla en `model`, añadir una entrada en `CatalogoHerramientas` con sus roles y una prueba.
 - Las reglas son de apoyo. No sustituyen los reglamentos oficiales ni son expedientes: el PDF indica «solo consulta, sin valor oficial».
@@ -96,6 +96,20 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 - **Choque de horarios:** detecta si dos bloques del mismo día se solapan y por cuántos minutos; un bloque que empieza al terminar otro no choca.
 - **Situación de promoción:** orienta si el estudiante se promueve, va a recuperación (hasta 2 asignaturas reprobadas) o no se promueve (asistencia menor de 75 %). Es referencial: manda el reglamento del centro.
 - **Conversión de notas:** pasa notas de 0-100 a letra (A, B, C, D, F) y a la escala de 4.0 (A 4.0, B 3.0, C 2.0, D 1.0, F 0.0).
+
+## Cinco mejoras para cada rol (25)
+
+Cada rol tiene cinco herramientas propias (el administrador las ve todas). La lógica está en `ReglasPorRol` y los formularios en `CatalogoMejorasRol`. Los umbrales marcados como referenciales son orientativos y no sustituyen el reglamento del centro.
+
+| Rol | Herramientas |
+|---|---|
+| Profesor | Ritmo de corrección · Distribución de notas del grupo · Ajuste de notas (con tope de 100) · Reparto del tiempo de clase · Nota final ponderada |
+| Estudiante | Plan de estudio semanal · Cuenta regresiva de exámenes · Faltas que aún puedo tener (asistencia mínima 75 %) · Meta de promedio · Sesiones de estudio con pausas |
+| Padre o tutor | Presupuesto escolar familiar · Calendario de cuotas · Ahorro para los útiles · Hora de acostarse (referencial) · Tiempo de tareas por grado (regla de 10 minutos, referencial) |
+| Director/a | Ocupación de aulas · Estudiantes por docente · Punto de equilibrio · Cumplimiento de días lectivos · Cobertura de horas por asignatura |
+| Secretario/a | Espera en la fila de atención · Expediente completo · Agenda de citas · Cuadre de caja · Vencimiento de documentos |
+
+Ninguno de estos formularios pide nombres de personas ni cédulas: solo cifras, fechas y nombres de asignaturas, aulas o documentos.
 
 ## Registros guardados y PDF
 - **Dónde:** web `/herramientas-registros` (enlace «Mis registros» en cada herramienta) y escritorio, opción «Mis registros».
