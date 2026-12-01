@@ -12,7 +12,8 @@ import java.util.List;
 
 /**
  * Cinco herramientas nuevas por rol (profesor, estudiante, padre o tutor, director y secretaría).
- * Se suman al catálogo general; el administrador las ve todas.
+ * Se suman al catálogo general; el administrador las ve todas, el director también ve las del profesor
+ * y el padre o tutor también ve las del estudiante.
  */
 final class CatalogoMejorasRol {
 
@@ -27,7 +28,10 @@ final class CatalogoMejorasRol {
 
     private static HerramientaEscolar h(String id, String grupo, String titulo, String desc, Rol rol,
             List<HerramientaEscolar.Campo> campos, java.util.function.Function<HerramientaEscolar.Entrada, String> f) {
-        return new HerramientaEscolar(id, grupo, titulo, desc, roles(rol), campos, f);
+        // El director también ve las del profesor y el padre o tutor también ve las del estudiante.
+        var visibles = rol == Rol.PROFESOR ? roles(Rol.PROFESOR, Rol.DIRECTOR)
+                : rol == Rol.ESTUDIANTE ? roles(Rol.ESTUDIANTE, Rol.PADRE) : roles(rol);
+        return new HerramientaEscolar(id, grupo, titulo, desc, visibles, campos, f);
     }
 
     static List<HerramientaEscolar> todas() {

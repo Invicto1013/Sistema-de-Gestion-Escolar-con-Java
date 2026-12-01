@@ -20,20 +20,20 @@ class MejorasPorRolTest {
     private static final List<String> IDS_DIRECTOR = List.of("ocupacion-aulas", "relacion-estudiantes-docente", "punto-equilibrio", "dias-lectivos", "cobertura-horas");
     private static final List<String> IDS_SECRETARIA = List.of("espera-fila", "expediente-completo", "agenda-citas", "cuadre-caja", "vencimientos");
 
-    private static void visiblesSoloPara(List<String> ids, Rol rol) {
+    private static void visiblesSoloPara(List<String> ids, Rol rol, Rol... tambien) {
+        java.util.Set<Rol> permitidos = java.util.EnumSet.of(rol, Rol.ADMIN);
+        permitidos.addAll(java.util.Arrays.asList(tambien));
         for (String id : ids) {
             HerramientaEscolar h = CatalogoHerramientas.buscar(id).orElseThrow(() -> new AssertionError("falta " + id));
-            assertTrue(h.visiblePara(rol), id);
-            assertTrue(h.visiblePara(Rol.ADMIN), id);
-            for (Rol otro : Rol.values()) if (otro != rol && otro != Rol.ADMIN) assertFalse(h.visiblePara(otro), id + " visible para " + otro);
+            for (Rol r : Rol.values()) assertEquals(permitidos.contains(r), h.visiblePara(r), id + " para " + r);
             assertTrue(h.ejecutar(h.valoresIniciales()).exito(), id + " -> " + h.ejecutar(h.valoresIniciales()).texto());
         }
     }
 
     @Test
     void cadaRolTieneSusCincoMejoras() {
-        visiblesSoloPara(IDS_PROFESOR, Rol.PROFESOR);
-        visiblesSoloPara(IDS_ESTUDIANTE, Rol.ESTUDIANTE);
+        visiblesSoloPara(IDS_PROFESOR, Rol.PROFESOR, Rol.DIRECTOR);
+        visiblesSoloPara(IDS_ESTUDIANTE, Rol.ESTUDIANTE, Rol.PADRE);
         visiblesSoloPara(IDS_PADRE, Rol.PADRE);
         visiblesSoloPara(IDS_DIRECTOR, Rol.DIRECTOR);
         visiblesSoloPara(IDS_SECRETARIA, Rol.SECRETARIA);

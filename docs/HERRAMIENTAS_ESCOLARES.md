@@ -99,7 +99,7 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 
 ## Cinco mejoras para cada rol (25)
 
-Cada rol tiene cinco herramientas propias (el administrador las ve todas). La lógica está en `ReglasPorRol` y los formularios en `CatalogoMejorasRol`. Los umbrales marcados como referenciales son orientativos y no sustituyen el reglamento del centro.
+Cada rol tiene cinco herramientas propias (el administrador las ve todas; el director también ve las del profesor y el padre o tutor las del estudiante). La lógica está en `ReglasPorRol` y los formularios en `CatalogoMejorasRol`. Los umbrales marcados como referenciales son orientativos y no sustituyen el reglamento del centro.
 
 | Rol | Herramientas |
 |---|---|

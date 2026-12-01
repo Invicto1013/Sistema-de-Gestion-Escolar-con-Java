@@ -11,6 +11,7 @@
 | v1.4.3 | 2026-11-30 | Nombre visible «SIGE Education RD» (ventanas, web, boleta, correo, PWA). Códigos técnicos (SIGE-…), paquetes y .jar no cambian. |
 | v1.4.4 | 2026-12-01 | Cinco mejoras académicas en Herramientas escolares (71 en total): nota necesaria en el final, cuadro de honor, choque de horarios, situación de promoción y conversión de notas. |
 | v1.4.5 | 2026-12-01 | Cinco mejoras para cada rol en Herramientas escolares (96 en total): 25 herramientas nuevas para profesor, estudiante, padre o tutor, director/a y secretario/a (ver `docs/HERRAMIENTAS_ESCOLARES.md`). |
+| v1.4.6 | 2026-12-01 | El director ve también las herramientas del profesor y el padre o tutor las del estudiante. |
 | Aula v1.1.0 | pendiente de publicar | Dominó para dos jugadores en línea; icono ❓ «Acerca de» (repositorio `sige-aula`). |
 
 Completar las fechas vacías con `git log --date=short --format="%ad %h %s"` y `git tag`.
