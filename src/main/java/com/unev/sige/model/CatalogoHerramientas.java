@@ -906,6 +906,8 @@ public final class CatalogoHerramientas {
                     return sb + "Promedio en escala 4.0: " + ConversorNotas.promedioPuntos(notas) + "\nEquivalencia referencial: A 4.0, B 3.0, C 2.0, D 1.0, F 0.0.";
                 }));
 
+        l.addAll(CatalogoMejorasRol.todas());
+
         return List.copyOf(l);
     }
 }

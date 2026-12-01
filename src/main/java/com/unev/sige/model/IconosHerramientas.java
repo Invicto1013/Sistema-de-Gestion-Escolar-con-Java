@@ -29,7 +29,17 @@ public final class IconosHerramientas {
             Map.entry("capacitacion-docente", "🎓"), Map.entry("horas-suplencia", "🕒"), Map.entry("indice-nutricional", "🍎"),
             Map.entry("control-visitantes", "🪪"), Map.entry("protocolo-acoso", "🤝"), Map.entry("cambio-seccion", "🔀"),
             Map.entry("tasa-promocion", "📈"), Map.entry("nota-necesaria", "🎯"), Map.entry("cuadro-honor", "🏆"),
-            Map.entry("choque-horarios", "⚡"), Map.entry("promocion-estudiante", "🎒"), Map.entry("conversion-notas", "🔢"));
+            Map.entry("choque-horarios", "⚡"), Map.entry("promocion-estudiante", "🎒"), Map.entry("conversion-notas", "🔢"),
+            Map.entry("ritmo-correccion", "✏️"), Map.entry("distribucion-notas", "📊"), Map.entry("ajuste-notas", "➕"),
+            Map.entry("reparto-clase", "⏳"), Map.entry("nota-ponderada", "⚖️"),
+            Map.entry("plan-estudio", "📚"), Map.entry("cuenta-regresiva", "⏰"), Map.entry("faltas-permitidas", "🚫"),
+            Map.entry("meta-promedio", "🚀"), Map.entry("sesiones-estudio", "🍅"),
+            Map.entry("presupuesto-familiar", "👨‍👩‍👧"), Map.entry("calendario-cuotas", "🗓️"), Map.entry("ahorro-utiles", "🐷"),
+            Map.entry("sueno-escolar", "😴"), Map.entry("tiempo-tareas", "📝"),
+            Map.entry("ocupacion-aulas", "🏫"), Map.entry("relacion-estudiantes-docente", "👥"), Map.entry("punto-equilibrio", "⚖️"),
+            Map.entry("dias-lectivos", "📅"), Map.entry("cobertura-horas", "🧮"),
+            Map.entry("espera-fila", "🧍"), Map.entry("expediente-completo", "🗃️"), Map.entry("agenda-citas", "📒"),
+            Map.entry("cuadre-caja", "💰"), Map.entry("vencimientos", "⌛"));
 
     private static final Map<String, String> ICONO_GRUPO = Map.of(
             "Académico", "📘", "Docentes", "👩‍🏫", "Bienestar y seguridad", "🛡️",
