@@ -49,7 +49,8 @@ class EmpaquetadoTest {
             "com.unev.sige.model.ReglasPorRol", "com.unev.sige.model.CatalogoMejorasRol", "com.unev.sige.model.CalculadorNotaNecesaria",
             "com.unev.sige.model.CalculadorCuadroHonor", "com.unev.sige.model.ValidadorChoqueHorario",
             "com.unev.sige.model.ValidadorPromocionEstudiante", "com.unev.sige.model.ConversorNotas", "com.unev.sige.web.AccesoQr",
-            "com.unev.sige.web.PlanesWeb", "com.unev.sige.web.CompresionWeb", "com.unev.sige.web.InfoVersion", "com.unev.sige.web.RobotsTxt", "com.unev.sige.data.MigracionesBD");
+            "com.unev.sige.web.PlanesWeb", "com.unev.sige.web.CompresionWeb", "com.unev.sige.web.InfoVersion", "com.unev.sige.web.RobotsTxt",
+            "com.unev.sige.model.CitasBiblicas", "com.unev.sige.web.CitasBiblicasWeb", "com.unev.sige.data.MigracionesBD");
 
     @Test
     void lasMejorasRecientesEstanEnElClasspath() throws Exception {

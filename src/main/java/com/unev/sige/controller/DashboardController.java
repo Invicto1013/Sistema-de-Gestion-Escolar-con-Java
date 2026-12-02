@@ -78,6 +78,8 @@ public class DashboardController {
     private Button btnTema;
     @FXML
     private Button btnAyuda;
+    @FXML
+    private Button btnCita;
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
     private final List<Button> opcionesActivas = new ArrayList<>();
@@ -108,6 +110,11 @@ public class DashboardController {
         construirMenu(usuario);
         AnimacionesPanel.entradaLateral(new java.util.ArrayList<>(menuLateral.getChildren()), 45);
         mostrarInicio(usuario);
+        if (CitaEmergente.automaticas()) {
+            javafx.animation.PauseTransition espera = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(1.2));
+            espera.setOnFinished(e -> CitaEmergente.mostrar(btnCita.getScene() == null ? null : btnCita.getScene().getWindow(), true));
+            espera.play();
+        }
         menuCompacto.setPromptText("Abrir menú");
         menuCompacto.setMaxWidth(Double.MAX_VALUE);
         menuCompacto.getStyleClass().add("mobile-menu");
@@ -121,6 +128,11 @@ public class DashboardController {
                     Platform.runLater(()->adaptarLayout(scene.getWidth())));
                 Platform.runLater(()->adaptarLayout(scene.getWidth()));}
         });
+    }
+
+    @FXML
+    private void onCitaBiblica() {
+        CitaEmergente.mostrar(btnCita.getScene() == null ? null : btnCita.getScene().getWindow(), false);
     }
 
     @FXML
@@ -160,6 +172,8 @@ public class DashboardController {
         btnTema.setText(oscuro ? "☀" : "🌙");
         btnTema.setTooltip(new javafx.scene.control.Tooltip(oscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro"));
         btnAyuda.setTooltip(new javafx.scene.control.Tooltip("Acerca de SIGE"));
+        btnCita.setTooltip(new javafx.scene.control.Tooltip("Mostrar una cita bíblica (desaparece a los " + com.unev.sige.model.CitasBiblicas.SEGUNDOS_VISIBLE + " segundos)"));
+        btnCita.setAccessibleText("Mostrar una cita bíblica");
     }
 
     @FXML
