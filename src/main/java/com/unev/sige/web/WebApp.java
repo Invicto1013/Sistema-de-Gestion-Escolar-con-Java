@@ -168,6 +168,10 @@ public final class WebApp {
             if (path.equals("/login-hero.gif") && method.equals("GET")) { gifResource(x, path); return; }
             if (path.equals("/icon.svg") && method.equals("GET")) { send(x,200,"image/svg+xml; charset=utf-8",icon()); return; }
             if (path.equals("/health") && (method.equals("GET") || method.equals("HEAD"))) { health(x); return; }
+            if (path.equals("/version") && method.equals("GET")) {
+                x.getResponseHeaders().set("Cache-Control", "no-store");
+                send(x, 200, "application/json; charset=utf-8", InfoVersion.json((System.currentTimeMillis() - ARRANQUE_MS) / 1000)); return; }
+            if (path.equals("/robots.txt") && method.equals("GET")) { send(x, 200, "text/plain; charset=utf-8", RobotsTxt.cuerpo()); return; }
             WebSession s = sessionFor(x);
             if (method.equals("GET")) {
                 switch (path) {
@@ -320,6 +324,9 @@ public final class WebApp {
     }, 30);
 
     /** /health responde "ok" sin tocar sesiones; con ?db=1 comprueba también MySQL (503 si no responde). */
+    /** Momento en que arrancó el servidor (para {@code /version}). */
+    private static final long ARRANQUE_MS = System.currentTimeMillis();
+
     private static void health(HttpExchange x) throws IOException {
         String query = x.getRequestURI().getRawQuery();
         boolean conBase = query != null && query.contains("db=1");

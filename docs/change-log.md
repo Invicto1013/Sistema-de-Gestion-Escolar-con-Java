@@ -13,6 +13,7 @@
 | v1.4.5 | 2026-12-01 | Cinco mejoras para cada rol en Herramientas escolares (96 en total): 25 herramientas nuevas para profesor, estudiante, padre o tutor, director/a y secretario/a (ver `docs/HERRAMIENTAS_ESCOLARES.md`). |
 | v1.4.6 | 2026-12-01 | El director ve también las herramientas del profesor y el padre o tutor las del estudiante. |
 | v1.5.0 | 2026-12-01 | Versión 1.5.0: contraseñas comunes rechazadas, cabecera de seguridad extra, 5 herramientas generales (101 en total), verificación del ejecutable ampliada y novedades en `docs/NOVEDADES_v1.5.0.md`. |
+| v1.5.1 | 2026-12-02 | Cuatro herramientas más (105 en total: reparto en grupos, peso de la mochila, hora de salir de casa, consumo de papel), `/version` y `/robots.txt` en la web. |
 | Aula v1.1.0 | pendiente de publicar | Dominó para dos jugadores en línea; icono ❓ «Acerca de» (repositorio `sige-aula`). |
 
 Completar las fechas vacías con `git log --date=short --format="%ad %h %s"` y `git tag`.

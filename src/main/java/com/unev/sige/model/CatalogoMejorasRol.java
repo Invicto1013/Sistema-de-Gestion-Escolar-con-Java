@@ -186,6 +186,28 @@ final class CatalogoMejorasRol {
                         lista("feriados", "Feriados (AAAA-MM-DD, separados por coma)", hoy(10))),
                 e -> ReglasPorRol.General.diasHabiles(e.fecha("desde"), e.fecha("hasta"), e.items("feriados"))));
 
+        l.add(new HerramientaEscolar("reparto-grupos", ADMINISTRACION, "Reparto en grupos", "Divide los estudiantes en grupos parejos según el máximo por aula.",
+                roles(Rol.PROFESOR, Rol.DIRECTOR, Rol.SECRETARIA),
+                List.of(ent("estudiantes", "Estudiantes a repartir", "47"), ent("maximo", "Máximo por grupo", "12")),
+                e -> ReglasPorRol.General.repartoEnGrupos(e.ent("estudiantes"), e.ent("maximo"))));
+
+        l.add(new HerramientaEscolar("peso-mochila", FAMILIA, "Peso de la mochila", "Compara el peso de la mochila con el del estudiante (referencia del 10 %).",
+                roles(Rol.ESTUDIANTE, Rol.PADRE),
+                List.of(num("estudiante", "Peso del estudiante (kg)", "40"), num("mochila", "Peso de la mochila (kg)", "5")),
+                e -> ReglasPorRol.General.pesoDeMochila(e.dbl("estudiante"), e.dbl("mochila"))));
+
+        l.add(new HerramientaEscolar("tiempo-traslado", FAMILIA, "Hora de salir de casa", "A qué hora salir y despertarse para llegar a tiempo a clase.",
+                roles(Rol.ESTUDIANTE, Rol.PADRE),
+                List.of(hora("llegada", "Hora de llegada al centro", "07:45"), ent("viaje", "Minutos de viaje", "35"),
+                        ent("preparacion", "Minutos para prepararse", "60"), ent("colchon", "Minutos de colchón", "10")),
+                e -> ReglasPorRol.General.tiempoDeTraslado(e.hora("llegada"), e.ent("viaje"), e.ent("preparacion"), e.ent("colchon"))));
+
+        l.add(new HerramientaEscolar("consumo-papel", ADMINISTRACION, "Consumo de papel", "Resmas y costo mensual y anual de papel del centro.",
+                roles(Rol.SECRETARIA, Rol.DIRECTOR),
+                List.of(ent("estudiantes", "Estudiantes", "800"), ent("hojas", "Hojas por estudiante al mes (1-30)", "20"),
+                        ent("resma", "Hojas por resma", "500"), num("precio", "Precio de una resma (RD$)", "380")),
+                e -> ReglasPorRol.General.consumoDePapel(e.ent("estudiantes"), e.ent("hojas"), e.ent("resma"), e.dec("precio"))));
+
         return List.copyOf(l);
     }
 }
