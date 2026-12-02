@@ -480,3 +480,30 @@ html[data-tema=oscuro]:not([data-vision=contraste]),html[data-vision=contraste],
 .topbar :focus-visible{outline-color:var(--tb-accent)}
 .top-nav .stop-form{border-top-color:var(--tb-line)}
 @media(max-width:700px){.topbar:has(.public-nav){flex-wrap:wrap;height:auto;padding-block:10px;row-gap:8px}.topbar:has(.public-nav) .public-nav{order:3;width:100%;margin:0;justify-content:center;gap:10px 18px}.topbar:has(.public-nav) .ajustes{margin-left:auto}}
+
+/* ---- Citas bíblicas: mensaje emergente de 10 segundos (CitasBiblicasWeb) ---- */
+.cita-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--tb-btn,#ffffff70);border-radius:8px;color:var(--tb-fg,#fff);background:transparent;cursor:pointer;font:inherit}
+.cita-btn:hover{background:rgba(120,130,150,.16)}
+.cita-btn:focus-visible,.cita-cerrar:focus-visible,.cita-nosolas:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
+.cita-toast{position:fixed;right:16px;bottom:16px;z-index:1000;width:min(420px,calc(100vw - 32px));padding:16px 40px 20px 18px;border:1px solid #d8e0e8;border-left:5px solid #0f766e;border-radius:12px;background:#fff;color:#1f2937;box-shadow:0 14px 34px rgba(23,50,77,.22);overflow:hidden;animation:cita-entra .25s ease-out}
+.cita-texto{margin:0 0 8px;font-size:1rem;line-height:1.5;font-style:italic}
+.cita-ref{margin:0;font-weight:700;color:#0f766e;font-size:.88rem}
+.cita-cerrar{position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;border-radius:6px;background:transparent;color:#526579;font-size:1.4rem;line-height:1;cursor:pointer}
+.cita-cerrar:hover{background:#edf3f7}
+.cita-nosolas{margin-top:10px;border:0;background:transparent;color:#526579;font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer;padding:0}
+.cita-barra{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#0f766e;transform-origin:left;animation:cita-barra var(--cita-seg,10s) linear forwards}
+.cita-toast.is-paused .cita-barra{animation-play-state:paused}
+@keyframes cita-entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cita-barra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+html[data-tema=oscuro] .cita-toast{background:#1b2735;color:#e6edf5;border-color:#34475c;border-left-color:#4fd1c5}
+html[data-tema=oscuro] .cita-ref{color:#4fd1c5}
+html[data-tema=oscuro] .cita-barra{background:#4fd1c5}
+html[data-tema=oscuro] .cita-cerrar,html[data-tema=oscuro] .cita-nosolas{color:#b5c3d3}
+html[data-tema=oscuro] .cita-cerrar:hover{background:#2a3a4d}
+html[data-vision=contraste] .cita-toast{background:#000;color:#fff;border:2px solid #ff0;border-left-width:6px}
+html[data-vision=contraste] .cita-ref{color:#ff0}
+html[data-vision=contraste] .cita-barra{background:#ff0}
+html[data-vision=contraste] .cita-cerrar,html[data-vision=contraste] .cita-nosolas{color:#fff}
+@media(max-width:560px){.cita-toast{right:8px;left:8px;bottom:8px;width:auto}}
+@media (prefers-reduced-motion:reduce){.cita-toast{animation:none}
+.cita-barra{animation-duration:var(--cita-seg,10s)!important;animation-timing-function:steps(10)!important}}

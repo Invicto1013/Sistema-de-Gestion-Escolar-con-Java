@@ -14,6 +14,7 @@
 | v1.4.6 | 2026-12-01 | El director ve también las herramientas del profesor y el padre o tutor las del estudiante. |
 | v1.5.0 | 2026-12-01 | Versión 1.5.0: contraseñas comunes rechazadas, cabecera de seguridad extra, 5 herramientas generales (101 en total), verificación del ejecutable ampliada y novedades en `docs/NOVEDADES_v1.5.0.md`. |
 | v1.5.1 | 2026-12-02 | Cuatro herramientas más (105 en total: reparto en grupos, peso de la mochila, hora de salir de casa, consumo de papel), `/version` y `/robots.txt` en la web. |
+| v1.6.0 | 2026-12-02 | Generador de citas bíblicas: mensajes emergentes que desaparecen a los 10 segundos, en la web (`/citas.js`) y en el escritorio. Ver `docs/CITAS_BIBLICAS.md`. |
 | Aula v1.1.0 | pendiente de publicar | Dominó para dos jugadores en línea; icono ❓ «Acerca de» (repositorio `sige-aula`). |
 
 Completar las fechas vacías con `git log --date=short --format="%ad %h %s"` y `git tag`.
