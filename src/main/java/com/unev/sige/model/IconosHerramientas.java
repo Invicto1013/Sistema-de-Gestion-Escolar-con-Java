@@ -28,7 +28,22 @@ public final class IconosHerramientas {
             Map.entry("indice-asistencia-semestral", "📆"), Map.entry("inscripcion-nivelacion", "🧩"), Map.entry("planificacion-semanal", "🗒️"),
             Map.entry("capacitacion-docente", "🎓"), Map.entry("horas-suplencia", "🕒"), Map.entry("indice-nutricional", "🍎"),
             Map.entry("control-visitantes", "🪪"), Map.entry("protocolo-acoso", "🤝"), Map.entry("cambio-seccion", "🔀"),
-            Map.entry("tasa-promocion", "📈"));
+            Map.entry("tasa-promocion", "📈"), Map.entry("autorizacion-imagen", "📷"), Map.entry("fondo-caja-chica", "🪙"),
+            Map.entry("donacion-institucional", "🎁"), Map.entry("mora-matricula", "💳"), Map.entry("contrato-proveedor", "📑"),
+            Map.entry("voluntariado-familiar", "🙋"), Map.entry("asamblea-padres", "🏛️"), Map.entry("beca-deportiva-cultural", "🏆"),
+            Map.entry("constancia-estudio", "📄"), Map.entry("sello-digital-boleta", "🔏"),
+            Map.entry("homologacion-asignatura", "🔁"), Map.entry("ponderacion-trimestral", "🧮"), Map.entry("exoneracion-examen", "🌟"),
+            Map.entry("club-lectura", "📚"), Map.entry("permiso-ausencia-docente", "🗓️"), Map.entry("evaluacion-pares-docente", "👥"),
+            Map.entry("publicacion-academica-docente", "📝"), Map.entry("botiquin-aula", "🩹"), Map.entry("alergia-medicamento", "💊"),
+            Map.entry("transporte-seguro", "🛡️"), Map.entry("dieta-especial-comedor", "🥗"), Map.entry("depreciacion-equipo", "📉"),
+            Map.entry("orden-compra-escolar", "🧾"), Map.entry("viatico-excursion-docente", "🧳"), Map.entry("reserva-salon-actos", "🎤"),
+            Map.entry("buzon-sugerencias-familiar", "💬"), Map.entry("escuela-verano-familiar", "☀️"), Map.entry("reconocimiento-familiar", "🎗️"),
+            Map.entry("codigo-expediente-digital", "🗂️"), Map.entry("codigo-diploma-graduacion", "🎓"),
+            Map.entry("recurso-didactico", "🎞️"), Map.entry("promedio-ponderado-creditos", "📐"),
+            Map.entry("tutoria-individual-docente", "🧑‍🏫"), Map.entry("antiguedad-docente", "🕰️"),
+            Map.entry("simulacro-evacuacion-aula", "🚪"), Map.entry("temperatura-comedor", "🌡️"),
+            Map.entry("costo-excursion-alumno", "🚌"), Map.entry("baja-mobiliario", "🗑️"),
+            Map.entry("comite-padres-curso", "👨‍👩‍👧"), Map.entry("solicitud-transcript", "📑"));
 
     private static final Map<String, String> ICONO_GRUPO = Map.of(
             "Académico", "📘", "Docentes", "👩‍🏫", "Bienestar y seguridad", "🛡️",

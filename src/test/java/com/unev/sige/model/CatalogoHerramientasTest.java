@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Test;
 class CatalogoHerramientasTest {
 
     @Test
-    void elCatalogoTieneLas66HerramientasConIdentificadoresUnicos() {
+    void elCatalogoTieneLas106HerramientasConIdentificadoresUnicos() {
         Set<String> ids = new HashSet<>();
         CatalogoHerramientas.todas().forEach(h -> assertTrue(ids.add(h.id()), "id repetido: " + h.id()));
-        assertEquals(66, ids.size());
+        assertEquals(106, ids.size());
     }
 
     @Test
@@ -35,7 +35,7 @@ class CatalogoHerramientasTest {
             assertTrue(h.visiblePara(Rol.ADMIN), h.id());
             assertFalse(h.campos().isEmpty(), h.id());
         }
-        assertEquals(66, CatalogoHerramientas.paraRol(Rol.ADMIN).size());
+        assertEquals(106, CatalogoHerramientas.paraRol(Rol.ADMIN).size());
     }
 
     @Test
@@ -147,7 +147,7 @@ class CatalogoHerramientasTest {
             total += lista.size();
             for (int i = 1; i < lista.size(); i++) assertTrue(c.compare(lista.get(i - 1).titulo(), lista.get(i).titulo()) <= 0, lista.get(i).titulo());
         }
-        assertEquals(66, total);
+        assertEquals(106, total);
         assertFalse(CatalogoHerramientas.porGrupo(Rol.ESTUDIANTE).containsKey("Docentes"));
         for (Rol r : Rol.values()) assertFalse(CatalogoHerramientas.porGrupo(r).isEmpty(), r.name());
         assertTrue(CatalogoHerramientas.buscar("meta-lectura").orElseThrow().visiblePara(Rol.PADRE));
@@ -161,6 +161,19 @@ class CatalogoHerramientasTest {
         assertFalse(CatalogoHerramientas.buscar("protocolo-acoso").orElseThrow().visiblePara(Rol.ESTUDIANTE));
         assertFalse(CatalogoHerramientas.buscar("protocolo-acoso").orElseThrow().visiblePara(Rol.PADRE));
         assertFalse(CatalogoHerramientas.buscar("horas-suplencia").orElseThrow().visiblePara(Rol.PROFESOR));
+        assertTrue(CatalogoHerramientas.buscar("autorizacion-imagen").orElseThrow().visiblePara(Rol.PADRE));
+        assertTrue(CatalogoHerramientas.buscar("beca-deportiva-cultural").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertTrue(CatalogoHerramientas.buscar("beca-deportiva-cultural").orElseThrow().visiblePara(Rol.PROFESOR));
+        assertTrue(CatalogoHerramientas.buscar("sello-digital-boleta").orElseThrow().visiblePara(Rol.SECRETARIA));
+        assertFalse(CatalogoHerramientas.buscar("fondo-caja-chica").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertTrue(CatalogoHerramientas.buscar("ponderacion-trimestral").orElseThrow().visiblePara(Rol.PADRE));
+        assertTrue(CatalogoHerramientas.buscar("exoneracion-examen").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertTrue(CatalogoHerramientas.buscar("evaluacion-pares-docente").orElseThrow().visiblePara(Rol.PROFESOR));
+        assertTrue(CatalogoHerramientas.buscar("orden-compra-escolar").orElseThrow().visiblePara(Rol.SECRETARIA));
+        assertFalse(CatalogoHerramientas.buscar("orden-compra-escolar").orElseThrow().visiblePara(Rol.PADRE));
+        assertTrue(CatalogoHerramientas.buscar("recurso-didactico").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertTrue(CatalogoHerramientas.buscar("comite-padres-curso").orElseThrow().visiblePara(Rol.PADRE));
+        assertFalse(CatalogoHerramientas.buscar("baja-mobiliario").orElseThrow().visiblePara(Rol.PROFESOR));
     }
 
     @Test

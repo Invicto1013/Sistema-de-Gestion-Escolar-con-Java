@@ -2,7 +2,8 @@ package com.unev.sige.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Valida y califica proyectos integradores (capstone) de estudiantes

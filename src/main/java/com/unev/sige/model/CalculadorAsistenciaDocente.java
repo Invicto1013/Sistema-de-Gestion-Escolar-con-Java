@@ -2,7 +2,6 @@ package com.unev.sige.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Objects;
 
 /**
  * Calcula el porcentaje de asistencia mensual del personal docente y su estado en el SIGE.

@@ -1,7 +1,10 @@
 package com.unev.sige.model;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * Gestiona eventos culturales, actos cívicos y festivales escolares del SIGE,

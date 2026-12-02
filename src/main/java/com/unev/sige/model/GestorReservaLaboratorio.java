@@ -2,7 +2,10 @@ package com.unev.sige.model;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Gestiona reservas de laboratorios de ciencias, química o informática en el SIGE,
