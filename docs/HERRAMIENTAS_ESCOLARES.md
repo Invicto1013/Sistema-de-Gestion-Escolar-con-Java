@@ -85,7 +85,7 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 | Equipo de laboratorio (MAC) | Documentos y códigos | ✓ |  | ✓ |  |  |
 
 ## Notas
-- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 101 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
+- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 105 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
 - Pruebas: `CatalogoHerramientasTest`, `HerramientasWebTest` y `ContratosHttpTest` (la web exige sesión).
 - Para agregar una herramienta: crear la regla en `model`, añadir una entrada en `CatalogoHerramientas` con sus roles y una prueba.
 - Las reglas son de apoyo. No sustituyen los reglamentos oficiales ni son expedientes: el PDF indica «solo consulta, sin valor oficial».
@@ -111,7 +111,7 @@ Cada rol tiene cinco herramientas propias (el administrador las ve todas; el dir
 
 Ninguno de estos formularios pide nombres de personas ni cédulas: solo cifras, fechas y nombres de asignaturas, aulas o documentos.
 
-## Herramientas generales (5)
+## Herramientas generales (9)
 
 | Herramienta | Roles |
 |---|---|
@@ -120,6 +120,10 @@ Ninguno de estos formularios pide nombres de personas ni cédulas: solo cifras, 
 | Adultos para una excursión (razones de referencia) | Profesor, director/a, secretario/a |
 | Monto en letras (RD$) | Secretario/a, director/a, padre o tutor |
 | Días hábiles entre dos fechas | Todos los roles |
+| Reparto en grupos | Profesor, director/a, secretario/a |
+| Peso de la mochila (referencial) | Estudiante, padre o tutor |
+| Hora de salir de casa | Estudiante, padre o tutor |
+| Consumo de papel | Secretario/a, director/a |
 
 ## Registros guardados y PDF
 - **Dónde:** web `/herramientas-registros` (enlace «Mis registros» en cada herramienta) y escritorio, opción «Mis registros».

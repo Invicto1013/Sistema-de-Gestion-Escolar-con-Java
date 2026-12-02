@@ -567,6 +567,52 @@ public final class ReglasPorRol {
                     + adultos + (adultos == 1 ? " adulto" : " adultos") + " (incluya además a quien coordina la salida).\nEs una referencia: el reglamento del centro manda.";
         }
 
+        /** Reparte un total de estudiantes en grupos del mismo tamaño (o con diferencia de uno). */
+        public static String repartoEnGrupos(int estudiantes, int maximoPorGrupo) {
+            if (estudiantes <= 0 || maximoPorGrupo <= 0) throw new IllegalArgumentException("Los estudiantes y el máximo por grupo deben ser mayores que cero.");
+            int grupos = (int) Math.ceil((double) estudiantes / maximoPorGrupo);
+            int base = estudiantes / grupos, extra = estudiantes % grupos;
+            StringBuilder sb = new StringBuilder("Grupos necesarios: " + grupos + "\n");
+            for (int i = 1; i <= grupos; i++) sb.append("Grupo ").append(i).append(": ").append(i <= extra ? base + 1 : base).append("\n");
+            return sb + "Total: " + estudiantes + " estudiantes (máximo " + maximoPorGrupo + " por grupo).";
+        }
+
+        /** Peso de la mochila frente al peso del estudiante (referencia: no pasar del 10 %). */
+        public static String pesoDeMochila(double pesoEstudianteKg, double pesoMochilaKg) {
+            positivo(pesoEstudianteKg, "El peso del estudiante");
+            if (pesoMochilaKg < 0) throw new IllegalArgumentException("El peso de la mochila no puede ser negativo.");
+            double pct = redondear(pesoMochilaKg * 100.0 / pesoEstudianteKg);
+            double recomendado = redondear(pesoEstudianteKg * 0.10);
+            String base = "La mochila pesa " + redondear(pesoMochilaKg) + " kg: " + pct + " % del peso del estudiante (referencia: hasta " + recomendado + " kg, el 10 %).\n";
+            return base + (pesoMochilaKg <= recomendado ? "Está dentro de lo recomendado."
+                    : "Está por encima de lo recomendado por " + redondear(pesoMochilaKg - recomendado) + " kg. Conviene llevar solo lo del día y repartir el peso.")
+                    + "\nEs una referencia general, no un consejo médico.";
+        }
+
+        /** Hora de salir de casa y de despertarse para llegar a tiempo. */
+        public static String tiempoDeTraslado(LocalTime llegada, int minutosViaje, int minutosPreparacion, int minutosColchon) {
+            if (minutosViaje <= 0 || minutosViaje > 240) throw new IllegalArgumentException("El tiempo de viaje debe estar entre 1 y 240 minutos.");
+            if (minutosPreparacion < 0 || minutosPreparacion > 240 || minutosColchon < 0 || minutosColchon > 120)
+                throw new IllegalArgumentException("La preparación (0-240 min) o el colchón (0-120 min) no son válidos.");
+            LocalTime salida = llegada.minusMinutes((long) minutosViaje + minutosColchon);
+            LocalTime despertar = salida.minusMinutes(minutosPreparacion);
+            return "Salir de casa a las " + salida + " (viaje de " + minutosViaje + " min y " + minutosColchon + " min de colchón).\nDespertarse a las " + despertar
+                    + " (" + minutosPreparacion + " min para prepararse).\nLlegada prevista: " + llegada + ".";
+        }
+
+        /** Resmas y costo de papel del centro (mes lectivo y año de 10 meses). */
+        public static String consumoDePapel(int estudiantes, int hojasPorEstudianteAlMes, int hojasPorResma, BigDecimal precioResma) {
+            if (estudiantes <= 0 || hojasPorResma <= 0) throw new IllegalArgumentException("Los estudiantes y las hojas por resma deben ser mayores que cero.");
+            if (hojasPorEstudianteAlMes < 1 || hojasPorEstudianteAlMes > 30)
+                throw new IllegalArgumentException("Las hojas por estudiante al mes deben estar entre 1 y 30 (revise el dato).");
+            if (precioResma.signum() <= 0) throw new IllegalArgumentException("El precio de la resma debe ser mayor que cero.");
+            long hojas = (long) estudiantes * hojasPorEstudianteAlMes;
+            long resmas = (hojas + hojasPorResma - 1) / hojasPorResma;
+            BigDecimal mensual = precioResma.multiply(BigDecimal.valueOf(resmas));
+            return "Hojas al mes: " + hojas + "\nResmas necesarias: " + resmas + " al mes\nCosto mensual: " + dinero(mensual)
+                    + "\nCosto en 10 meses lectivos: " + dinero(mensual.multiply(BigDecimal.TEN));
+        }
+
         /** Días hábiles (lunes a viernes) entre dos fechas, ambas incluidas, sin contar los feriados indicados. */
         public static String diasHabiles(LocalDate desde, LocalDate hasta, List<String> feriados) {
             if (hasta.isBefore(desde)) throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
