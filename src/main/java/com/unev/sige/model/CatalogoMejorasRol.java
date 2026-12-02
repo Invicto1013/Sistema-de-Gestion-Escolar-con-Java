@@ -5,6 +5,7 @@ import static com.unev.sige.model.HerramientaEscolar.Campo.fecha;
 import static com.unev.sige.model.HerramientaEscolar.Campo.hora;
 import static com.unev.sige.model.HerramientaEscolar.Campo.lista;
 import static com.unev.sige.model.HerramientaEscolar.Campo.num;
+import static com.unev.sige.model.HerramientaEscolar.Campo.op;
 import static com.unev.sige.model.HerramientaEscolar.roles;
 
 import java.time.LocalDate;
@@ -21,6 +22,8 @@ final class CatalogoMejorasRol {
     private static final String DOCENTES = "Docentes";
     private static final String ADMINISTRACION = "Administración";
     private static final String FAMILIA = "Familia y comunidad";
+    private static final String BIENESTAR = "Bienestar y seguridad";
+    private static final String DIGITAL = "Documentos y códigos";
 
     private CatalogoMejorasRol() { }
 
@@ -153,6 +156,35 @@ final class CatalogoMejorasRol {
                         lista("documentos", "Una por línea: documento;vencimiento (AAAA-MM-DD)",
                                 "Certificado médico;" + hoy(12) + "\nSeguro escolar;" + hoy(-5) + "\nAutorización de excursión;" + hoy(90))),
                 e -> ReglasPorRol.Secretaria.vencimientos(e.fecha("hoy"), e.ent("aviso"), e.lineas("documentos"))));
+
+        // ---------- Generales (varios roles) ----------
+        l.add(new HerramientaEscolar("simulacro-evacuacion", BIENESTAR, "Tiempo de evacuación", "Estima cuánto tarda en evacuarse el centro y si las salidas alcanzan.",
+                roles(Rol.DIRECTOR, Rol.PROFESOR, Rol.SECRETARIA),
+                List.of(ent("personas", "Personas en el edificio", "320"), ent("salidas", "Salidas disponibles", "3"),
+                        num("flujo", "Personas por minuto por salida", "40"), num("meta", "Meta de evacuación (min)", "4")),
+                e -> ReglasPorRol.General.simulacroDeEvacuacion(e.ent("personas"), e.ent("salidas"), e.dbl("flujo"), e.dbl("meta"))));
+
+        l.add(new HerramientaEscolar("control-botiquin", BIENESTAR, "Control del botiquín", "Qué artículos del botiquín hay que reponer.",
+                roles(Rol.SECRETARIA, Rol.DIRECTOR),
+                List.of(lista("articulos", "Una por línea: artículo;existencia;mínimo", "Gasas;12;20\nAlcohol;0;2\nTermómetro;2;1\nCuritas;40;30")),
+                e -> ReglasPorRol.General.controlDeBotiquin(e.lineas("articulos"))));
+
+        l.add(new HerramientaEscolar("supervision-excursion", BIENESTAR, "Adultos para una excursión", "Cuántos adultos acompañantes se necesitan según el nivel del grupo.",
+                roles(Rol.PROFESOR, Rol.DIRECTOR, Rol.SECRETARIA),
+                List.of(ent("estudiantes", "Estudiantes que van", "42"),
+                        op("nivel", "Nivel del grupo", "Primaria alta (4.º a 6.º)", "Inicial", "Primaria baja (1.º a 3.º)", "Secundaria")),
+                e -> ReglasPorRol.General.supervisionDeExcursion(e.ent("estudiantes"), e.txt("nivel"))));
+
+        l.add(new HerramientaEscolar("monto-en-letras", DIGITAL, "Monto en letras", "Escribe un monto en pesos con letras, para recibos y cheques.",
+                roles(Rol.SECRETARIA, Rol.DIRECTOR, Rol.PADRE),
+                List.of(num("monto", "Monto (RD$)", "12345.50")),
+                e -> ReglasPorRol.General.montoEnLetras(e.dec("monto"))));
+
+        l.add(new HerramientaEscolar("dias-habiles", ADMINISTRACION, "Días hábiles entre dos fechas", "Cuenta los días de lunes a viernes sin contar feriados.",
+                roles(Rol.ESTUDIANTE, Rol.PADRE, Rol.PROFESOR, Rol.DIRECTOR, Rol.SECRETARIA),
+                List.of(fecha("desde", "Desde", hoy(0)), fecha("hasta", "Hasta", hoy(30)),
+                        lista("feriados", "Feriados (AAAA-MM-DD, separados por coma)", hoy(10))),
+                e -> ReglasPorRol.General.diasHabiles(e.fecha("desde"), e.fecha("hasta"), e.items("feriados"))));
 
         return List.copyOf(l);
     }

@@ -454,4 +454,134 @@ public final class ReglasPorRol {
                     + "\nVigentes: " + (vigentes.isEmpty() ? "ninguno" : String.join("; ", vigentes));
         }
     }
+
+    // ------------------------------------------------------------------ GENERALES (varios roles)
+
+    public static final class General {
+        private General() { }
+
+        private static final String[] UNIDADES = {"cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce",
+                "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés",
+                "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"};
+        private static final String[] DECENAS = {"", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"};
+        private static final String[] CENTENAS = {"", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos",
+                "setecientos", "ochocientos", "novecientos"};
+
+        /** Número entero de 0 a 999 en letras; {@code apocope} usa «un» en lugar de «uno» (para mil y millones). */
+        private static String hasta999(int n, boolean apocope) {
+            if (n == 100) return "cien";
+            StringBuilder sb = new StringBuilder();
+            int c = n / 100, r = n % 100;
+            if (c > 0) sb.append(CENTENAS[c]);
+            if (r > 0) {
+                if (sb.length() > 0) sb.append(' ');
+                String texto;
+                if (r < 30) texto = UNIDADES[r];
+                else texto = DECENAS[r / 10] + (r % 10 == 0 ? "" : " y " + UNIDADES[r % 10]);
+                if (apocope) {
+                    if (texto.endsWith("veintiuno")) texto = texto.substring(0, texto.length() - 9) + "veintiún";
+                    else if (texto.endsWith("uno")) texto = texto.substring(0, texto.length() - 3) + "un";
+                }
+                sb.append(texto);
+            }
+            return sb.toString();
+        }
+
+        /** Entero de 0 a 999 999 999 en letras (español). */
+        public static String enLetras(long n) { return enLetras(n, false); }
+
+        /** Igual que {@link #enLetras(long)}; con {@code apocopeFinal} termina en «un»/«veintiún» (para decir «un peso»). */
+        private static String enLetras(long n, boolean apocopeFinal) {
+            if (n < 0 || n > 999_999_999L) throw new IllegalArgumentException("El monto debe estar entre 0 y 999,999,999.");
+            if (n == 0) return "cero";
+            long millones = n / 1_000_000, miles = (n / 1000) % 1000, resto = n % 1000;
+            StringBuilder sb = new StringBuilder();
+            if (millones > 0) sb.append(millones == 1 ? "un millón" : hasta999((int) millones, true) + " millones");
+            if (miles > 0) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(miles == 1 ? "mil" : hasta999((int) miles, true) + " mil");
+            }
+            if (resto > 0) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(hasta999((int) resto, apocopeFinal));
+            }
+            return sb.toString();
+        }
+
+        /** Monto en pesos dominicanos escrito en letras, para recibos y cheques. */
+        public static String montoEnLetras(BigDecimal monto) {
+            if (monto.signum() < 0) throw new IllegalArgumentException("El monto no puede ser negativo.");
+            BigDecimal m = monto.setScale(2, RoundingMode.HALF_UP);
+            long pesos = m.toBigInteger().longValueExact();
+            int centavos = m.remainder(BigDecimal.ONE).movePointRight(2).intValue();
+            String letras = enLetras(pesos, true);
+            String texto = letras.substring(0, 1).toUpperCase(Locale.ROOT) + letras.substring(1);
+            String moneda = pesos == 1 ? "peso" : (pesos >= 1_000_000 && pesos % 1_000_000 == 0 ? "de pesos" : "pesos");
+            return texto + " " + moneda + " con " + String.format("%02d", centavos) + "/100 (" + dinero(m) + ")";
+        }
+
+        /** Tiempo estimado de evacuación según personas, salidas y flujo por salida. */
+        public static String simulacroDeEvacuacion(int personas, int salidas, double personasPorMinutoPorSalida, double metaMinutos) {
+            if (personas <= 0 || salidas <= 0) throw new IllegalArgumentException("Las personas y las salidas deben ser mayores que cero.");
+            positivo(personasPorMinutoPorSalida, "El flujo por salida");
+            positivo(metaMinutos, "La meta de tiempo");
+            double minutos = redondear(personas / (salidas * personasPorMinutoPorSalida));
+            boolean cumple = minutos <= metaMinutos;
+            int salidasNecesarias = (int) Math.ceil(personas / (metaMinutos * personasPorMinutoPorSalida));
+            return "Tiempo estimado de evacuación: " + minutos + " min (meta " + metaMinutos + " min).\n"
+                    + (cumple ? "Cumple la meta con " + salidas + (salidas == 1 ? " salida." : " salidas.")
+                            : "No cumple: harían falta " + salidasNecesarias + " salidas (" + (salidasNecesarias - salidas) + " más) o mejorar el flujo.")
+                    + "\nEs una estimación con un flujo constante; confírmela con un simulacro real.";
+        }
+
+        /** Artículos del botiquín que hay que reponer, a partir de «artículo;existencia;mínimo». */
+        public static String controlDeBotiquin(List<String> lineas) {
+            if (lineas.isEmpty()) throw new IllegalArgumentException("Escribe al menos un artículo.");
+            List<String> agotados = new ArrayList<>(), bajos = new ArrayList<>();
+            int ok = 0;
+            for (String linea : lineas) {
+                String[] p = partes(linea, 3);
+                double existencia = numero(p[1], linea), minimo = numero(p[2], linea);
+                if (existencia < 0 || minimo < 0) throw new IllegalArgumentException("Las cantidades no pueden ser negativas: " + linea);
+                if (existencia == 0) agotados.add(p[0]);
+                else if (existencia < minimo) bajos.add(p[0] + " (faltan " + redondear(minimo - existencia) + ")");
+                else ok++;
+            }
+            return "Agotados: " + (agotados.isEmpty() ? "ninguno" : String.join(", ", agotados))
+                    + "\nPor debajo del mínimo: " + (bajos.isEmpty() ? "ninguno" : String.join(", ", bajos))
+                    + "\nEn orden: " + ok + " de " + lineas.size();
+        }
+
+        /** Adultos necesarios para una salida según el nivel del grupo (razones de referencia). */
+        public static String supervisionDeExcursion(int estudiantes, String nivel) {
+            if (estudiantes <= 0) throw new IllegalArgumentException("Los estudiantes deben ser mayores que cero.");
+            int razon = switch (nivel) {
+                case "Inicial" -> 8;
+                case "Primaria baja (1.º a 3.º)" -> 10;
+                case "Primaria alta (4.º a 6.º)" -> 15;
+                case "Secundaria" -> 20;
+                default -> throw new IllegalArgumentException("Nivel no válido: " + nivel);
+            };
+            int adultos = (int) Math.ceil((double) estudiantes / razon);
+            return "Razón de referencia en " + nivel + ": 1 adulto por cada " + razon + " estudiantes.\nPara " + estudiantes + " estudiantes se necesitan al menos "
+                    + adultos + (adultos == 1 ? " adulto" : " adultos") + " (incluya además a quien coordina la salida).\nEs una referencia: el reglamento del centro manda.";
+        }
+
+        /** Días hábiles (lunes a viernes) entre dos fechas, ambas incluidas, sin contar los feriados indicados. */
+        public static String diasHabiles(LocalDate desde, LocalDate hasta, List<String> feriados) {
+            if (hasta.isBefore(desde)) throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
+            if (ChronoUnit.DAYS.between(desde, hasta) > 3660) throw new IllegalArgumentException("El rango no puede pasar de 10 años.");
+            java.util.Set<LocalDate> excluidos = new java.util.HashSet<>();
+            for (String f : feriados) excluidos.add(fecha(f, "los feriados"));
+            int habiles = 0, finesDeSemana = 0, feriadosEnLaborables = 0;
+            for (LocalDate d = desde; !d.isAfter(hasta); d = d.plusDays(1)) {
+                boolean finde = d.getDayOfWeek().getValue() >= 6;
+                if (finde) finesDeSemana++;
+                else if (excluidos.contains(d)) feriadosEnLaborables++;
+                else habiles++;
+            }
+            long total = ChronoUnit.DAYS.between(desde, hasta) + 1;
+            return "Días del rango: " + total + "\nFines de semana: " + finesDeSemana + "\nFeriados en días laborables: " + feriadosEnLaborables + "\nDías hábiles: " + habiles;
+        }
+    }
 }
