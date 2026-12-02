@@ -6,6 +6,15 @@
 | v1.2.0 | — | Mejoras de interfaz y documentación (ver `docs/NOVEDADES_v1.2.0.md`). |
 | v1.3.0 | — | Extensiones escolares: anuncios, horarios, conducta, boleta oficial y carnet con QR; seguridad por rol; JaCoCo 0.8.15 (ver `docs/NOVEDADES_v1.3.0.md`). |
 | v1.4.0 | 2026-11-13 | Roles director/a y secretario/a; creación de personal por el administrador; avisos por correo (Brevo/SMTP/manual); icono ❓ «Acerca de»; menú de escritorio desplazable; migración a TiDB Cloud. |
+| v1.4.1 | 2026-11-29 | Estabilidad y agilidad (10 mejoras, ver `docs/ESTABILIDAD_AGILIDAD.md`); el ejecutable incluye los scripts de base de datos y los aplica solo. |
+| v1.4.2 | 2026-11-30 | Entrar a la web con un código QR (`/acceso-qr`, ver `docs/ACCESO_QR.md`). |
+| v1.4.3 | 2026-11-30 | Nombre visible «SIGE Education RD» (ventanas, web, boleta, correo, PWA). Códigos técnicos (SIGE-…), paquetes y .jar no cambian. |
+| v1.4.4 | 2026-12-01 | Cinco mejoras académicas en Herramientas escolares (71 en total): nota necesaria en el final, cuadro de honor, choque de horarios, situación de promoción y conversión de notas. |
+| v1.4.5 | 2026-12-01 | Cinco mejoras para cada rol en Herramientas escolares (96 en total): 25 herramientas nuevas para profesor, estudiante, padre o tutor, director/a y secretario/a (ver `docs/HERRAMIENTAS_ESCOLARES.md`). |
+| v1.4.6 | 2026-12-01 | El director ve también las herramientas del profesor y el padre o tutor las del estudiante. |
+| v1.5.0 | 2026-12-01 | Versión 1.5.0: contraseñas comunes rechazadas, cabecera de seguridad extra, 5 herramientas generales (101 en total), verificación del ejecutable ampliada y novedades en `docs/NOVEDADES_v1.5.0.md`. |
+| v1.5.1 | 2026-12-02 | Cuatro herramientas más (105 en total: reparto en grupos, peso de la mochila, hora de salir de casa, consumo de papel), `/version` y `/robots.txt` en la web. |
+| v1.6.0 | 2026-12-02 | Generador de citas bíblicas: mensajes emergentes que desaparecen a los 10 segundos, en la web (`/citas.js`) y en el escritorio. Ver `docs/CITAS_BIBLICAS.md`. |
 | Aula v1.1.0 | pendiente de publicar | Dominó para dos jugadores en línea; icono ❓ «Acerca de» (repositorio `sige-aula`). |
 
 Completar las fechas vacías con `git log --date=short --format="%ad %h %s"` y `git tag`.

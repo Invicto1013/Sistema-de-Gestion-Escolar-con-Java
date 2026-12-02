@@ -9,15 +9,15 @@ public final class CatalogoPlanes {
     public static final String PLAN_INICIAL = "ESTANDAR";
 
     private static final List<PlanServicio> PLANES = List.of(
-            new PlanServicio("ESENCIAL", "Esencial", "🌱", "#0f766e", 2500, 150,
+            new PlanServicio("ESENCIAL", "Esencial", "🌱", "#0f766e", 20, 150,
                     List.of("Hasta 150 usuarios activos", "Matrícula, notas y asistencia", "Boletas y carnets",
                             "Herramientas escolares", "Soporte por correo"),
                     "Para centros pequeños que empiezan a digitalizarse."),
-            new PlanServicio("ESTANDAR", "Estándar", "🚀", "#2563eb", 6500, 600,
+            new PlanServicio("ESTANDAR", "Estándar", "🚀", "#2563eb", 50, 600,
                     List.of("Hasta 600 usuarios activos", "Todo lo de Esencial", "Aula virtual y tareas",
                             "Reportes y auditoría", "Registros en PDF", "Soporte prioritario"),
                     "El equilibrio para la mayoría de los colegios."),
-            new PlanServicio("INSTITUCIONAL", "Institucional", "🏛️", "#7c3aed", 15000, 0,
+            new PlanServicio("INSTITUCIONAL", "Institucional", "🏛️", "#7c3aed", 100, 0,
                     List.of("Usuarios sin límite", "Todo lo de Estándar", "Respaldos programados",
                             "Capacitación al personal", "Soporte dedicado"),
                     "Para redes de centros y grandes instituciones."));
@@ -33,7 +33,7 @@ public final class CatalogoPlanes {
         return PLANES.stream().filter(p -> p.codigo().equalsIgnoreCase(codigo.trim())).findFirst();
     }
 
-    /** RD$ con separador de miles: «6,500». */
+    /** Monto en dólares (US$) con separador de miles: «1,250». */
     public static String precio(int monto) {
         return String.format(java.util.Locale.US, "%,d", monto);
     }

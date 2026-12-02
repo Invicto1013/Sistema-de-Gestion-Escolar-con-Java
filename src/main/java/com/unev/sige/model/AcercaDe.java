@@ -4,9 +4,11 @@ import java.util.List;
 
 /** Información del proyecto que muestra el icono «?» (Acerca de), compartida por la web y el ejecutable. */
 public final class AcercaDe {
-    public static final String NOMBRE = "SIGE";
+    public static final String NOMBRE = "SIGE Education RD";
+    /** Forma corta para espacios reducidos (barra superior móvil, instalación como app). */
+    public static final String NOMBRE_CORTO = "SIGE Education";
     public static final String NOMBRE_COMPLETO = "Sistema de Gestión Educativa";
-    public static final String VERSION = "1.3.0";
+    public static final String VERSION = "1.6.0";
     public static final String AUTOR = "Elian Castro";
     public static final String INSTITUCION = "Universidad Nacional Evangélica (UNEV)";
     public static final String REPOSITORIO = "https://github.com/Invicto1013/Sistema-de-Gestion-Escolar-con-Java";

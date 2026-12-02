@@ -30,6 +30,7 @@ import com.unev.sige.data.SesionWebDAO;
 import com.unev.sige.data.SeccionDAO;
 import com.unev.sige.data.UsuarioDAO;
 import com.unev.sige.data.VinculacionDAO;
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.model.Anuncio;
 import com.unev.sige.model.ControladorSesion;
 import com.unev.sige.model.Permisos;
@@ -123,6 +124,19 @@ public final class WebApp {
         EXECUTOR = Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors()));
         SERVER.setExecutor(EXECUTOR);
         SERVER.start();
+        // Cierre ordenado cuando la plataforma detiene el servicio (Render envía SIGTERM al redesplegar):
+        // deja terminar las peticiones en curso unos segundos y libera el pool de conexiones.
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try { SERVER.stop(2); } catch (RuntimeException ignorado) { /* ya detenido */ }
+            EXECUTOR.shutdown();
+            try { EXECUTOR.awaitTermination(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            EXECUTOR.shutdownNow();
+        }, "sige-web-cierre-ordenado"));
+        com.unev.sige.data.ConexionBD.precalentar();
+        if ("true".equalsIgnoreCase(com.unev.sige.data.ConexionBD.configuracion("SIGE_AUTO_MIGRAR", "auto.migrar"))) {
+            com.unev.sige.data.MigracionesBD.aplicarEnSegundoPlano();   // en la web solo si se pide expresamente
+        }
+        com.unev.sige.data.Diagnostico.registrarEnSegundoPlano();
         Thread limpieza = new Thread(() -> {
             try { new AulaDAO().limpiarArchivosHuerfanos(); } catch (SQLException ignored) { /* la tabla puede no existir aún */ }
         }, "SIGE-Limpieza-Aula");
@@ -149,11 +163,16 @@ public final class WebApp {
             if (path.equals("/styles.css") && method.equals("GET")) { css(x); return; }
             if (path.equals("/pwa.js") && method.equals("GET")) { send(x,200,"application/javascript; charset=utf-8","if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('.menu-toggle'),n=document.querySelector('#main-navigation');if(!b||!n)return;const close=()=>{n.classList.remove('is-open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Abrir menú');};b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';n.classList.toggle('is-open',open);b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Cerrar menú':'Abrir menú');});n.addEventListener('click',e=>{if(e.target.closest('a'))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});document.addEventListener('click',e=>{if(!n.contains(e.target)&&!b.contains(e.target))close();});});"); return; }
             if (path.equals("/manifest.webmanifest") && method.equals("GET")) { send(x,200,"application/manifest+json; charset=utf-8",manifest()); return; }
+            if (path.equals(CitasBiblicasWeb.RUTA_SCRIPT) && method.equals("GET")) { send(x,200,"application/javascript; charset=utf-8",CitasBiblicasWeb.script()); return; }
             if (path.equals("/sw.js") && method.equals("GET")) { send(x,200,"application/javascript; charset=utf-8",serviceWorker()); return; }
             if ((path.equals("/logo.svg") || path.equals("/login-art.svg") || path.equals("/login-hero.svg") || path.equals("/dashboard-hero.svg")) && method.equals("GET")) { svgResource(x, path); return; }
             if (path.equals("/login-hero.gif") && method.equals("GET")) { gifResource(x, path); return; }
             if (path.equals("/icon.svg") && method.equals("GET")) { send(x,200,"image/svg+xml; charset=utf-8",icon()); return; }
             if (path.equals("/health") && (method.equals("GET") || method.equals("HEAD"))) { health(x); return; }
+            if (path.equals("/version") && method.equals("GET")) {
+                x.getResponseHeaders().set("Cache-Control", "no-store");
+                send(x, 200, "application/json; charset=utf-8", InfoVersion.json((System.currentTimeMillis() - ARRANQUE_MS) / 1000)); return; }
+            if (path.equals("/robots.txt") && method.equals("GET")) { send(x, 200, "text/plain; charset=utf-8", RobotsTxt.cuerpo()); return; }
             WebSession s = sessionFor(x);
             if (method.equals("GET")) {
                 switch (path) {
@@ -181,6 +200,10 @@ public final class WebApp {
                     case "/cambiar-rol" -> page(x,s,changeRolePage(s,x.getRequestURI().getRawQuery(),null));
                     case "/vinculaciones" -> page(x,s,parentLinksAdminPage(s,x.getRequestURI().getRawQuery(),null));
                     case "/crear-profesor" -> page(x,s,createTeacherPage(s,x.getRequestURI().getRawQuery(),null));
+                    case "/acceso-qr" -> {
+                        String base = AccesoQr.urlBase(env("SIGE_URL_PUBLICA", ""), x.getRequestHeaders().getFirst("Host"), esHttps(x));
+                        page(x, s, shell("Entrar con QR", AccesoQr.cuerpo(base, base == null ? "" : qrData(base)), s.user != null, s.user == null ? "" : s.user.getNombreCompleto()));
+                    }
                     case "/acerca" -> page(x,s,shell("Acerca de SIGE",AcercaWeb.cuerpo(),s.user!=null,s.user==null?"":s.user.getNombreCompleto()));
                     case "/crear-personal" -> page(x,s,createStaffPage(s,x.getRequestURI().getRawQuery(),null));
                     case "/mis-hijos" -> page(x,s,parentChildrenPage(s));
@@ -196,8 +219,10 @@ public final class WebApp {
                     case "/confirmar" -> page(x, s, confirmPage(s, x.getRequestURI().getRawQuery()));
                     case "/boleta-oficial" -> sendOfficialReportCard(x, s, x.getRequestURI().getRawQuery());
                     case "/carnet" -> sendStudentCard(x, s, x.getRequestURI().getRawQuery());
+                    case "/carnet-personal" -> sendStaffCard(x, s, x.getRequestURI().getRawQuery());
                     case "/2fa" -> page(x, s, mfaPage(s, null));
                     case "/planes" -> page(x, s, planesPage(s, null));
+                    case "/personal-carnets" -> page(x, s, staffCardsPage(s));
                     case "/herramientas" -> page(x, s, herramientasPage(s, queryValue(x.getRequestURI().getRawQuery(), "abrir")));
                     case "/herramienta" -> page(x, s, herramientaPage(s, x.getRequestURI().getRawQuery(), null, null));
                     case "/herramientas-registros" -> page(x, s, registrosPage(s, ""));
@@ -300,6 +325,9 @@ public final class WebApp {
     }, 30);
 
     /** /health responde "ok" sin tocar sesiones; con ?db=1 comprueba también MySQL (503 si no responde). */
+    /** Momento en que arrancó el servidor (para {@code /version}). */
+    private static final long ARRANQUE_MS = System.currentTimeMillis();
+
     private static void health(HttpExchange x) throws IOException {
         String query = x.getRequestURI().getRawQuery();
         boolean conBase = query != null && query.contains("db=1");
@@ -344,7 +372,7 @@ public final class WebApp {
     }
 
     private static final String AUTH_BRAND = "<aside class='auth-brand'>"
-        + "<div class='auth-brand-top'><img src='/logo.svg' alt='' width='52' height='52'><div><strong>SIGE</strong><span>Sistema de Gestión Educativa</span></div></div>"
+        + "<div class='auth-brand-top'><img src='/logo.svg' alt='' width='52' height='52'><div><strong>"+AcercaDe.NOMBRE+"</strong><span>Sistema de Gestión Educativa</span></div></div>"
         + "<div class='auth-brand-body'><img class='auth-hero' src='/login-hero.gif' alt='Animación de una boleta de calificaciones con gráficos y un birrete' width='520' height='354'><h2>Tu información académica, en un solo lugar</h2>"
         + "<ul class='auth-features'>"
         + "<li><b>Calificaciones y boletas</b></li>"
@@ -542,7 +570,7 @@ public final class WebApp {
                 + "<p>Ingresa con tu correo y contraseña para continuar.</p><form method='post' action='/login'>"
                 + hiddenCsrf(s) + "<label>Correo electrónico<input name='correo' type='email' autocomplete='username' required></label>"
                 + "<label>Contraseña<input name='contrasena' type='password' autocomplete='current-password' required></label>"
-                + "<button class='primary' type='submit'>Iniciar sesión</button></form><p class='hint'>¿No tienes cuenta? <a class='text-link inline-link' href='/registro'>Crear registro</a></p><p class='hint'>Las cuentas de profesor las crea la administración.</p></section></div>", false, "");
+                + "<button class='primary' type='submit'>Iniciar sesión</button></form><p class='hint'>¿No tienes cuenta? <a class='text-link inline-link' href='/registro'>Crear registro</a></p><p class='hint'>Las cuentas de profesor las crea la administración.</p>" + AccesoQr.enlace() + "</section></div>", false, "");
         try {
             DashboardDAO.Datos data = new DashboardDAO().cargar(s.user.getRol(), s.user.getId());
             DashboardDAO.Indicadores i = data.indicadores();
@@ -2366,6 +2394,47 @@ public final class WebApp {
         }
     }
 
+    /** Carnet de identidad del personal: cada persona ve el suyo; admin, dirección y secretaría, el de cualquiera. */
+    private static void sendStaffCard(HttpExchange x, WebSession s, String query) throws IOException {
+        if (s.user == null) { send(x, 401, "text/plain; charset=utf-8", "Inicia sesión para ver el carnet."); return; }
+        Rol rol = s.user.getRol();
+        Integer chosen = parseStudentIdParam(query, "usuario");
+        int targetId = s.user.getId();
+        if (chosen != null && chosen > 0 && chosen != s.user.getId()) {
+            if (!Permisos.emiteCarnetsDelPersonal(rol)) { send(x, 403, "text/plain; charset=utf-8", "No autorizado."); return; }
+            targetId = chosen;
+        } else if (!Permisos.tieneCarnetPersonal(rol) && !Permisos.emiteCarnetsDelPersonal(rol)) {
+            send(x, 403, "text/plain; charset=utf-8", "Tu rol no tiene carnet de personal."); return;
+        }
+        try {
+            Usuario u = new UsuarioDAO().buscarPorId(targetId).orElse(null);
+            if (u == null || !Permisos.tieneCarnetPersonal(u.getRol())) {
+                send(x, 404, "text/plain; charset=utf-8", "Personal no encontrado.");
+                return;
+            }
+            send(x, 200, "text/html; charset=utf-8", GeneradorDocumentos.generarCarnetPersonalHtml(u));
+        } catch (SQLException e) {
+            send(x, 500, "text/plain; charset=utf-8", "No se pudo emitir el carnet. Intenta de nuevo.");
+        }
+    }
+
+    private static String staffCardsPage(WebSession s){
+        if(s.user==null)return shell("Carnets del personal",errorPage("Inicia sesión para ver esta página."),false,"");
+        if(!Permisos.emiteCarnetsDelPersonal(s.user.getRol()))return shell("Carnets del personal",errorPage("Solo administración, dirección o secretaría pueden emitir carnets del personal."),true,s.user.getNombreCompleto());
+        try{
+            StringBuilder rows=new StringBuilder();
+            for(Usuario u:new UsuarioDAO().listarTodos()){
+                if(!u.isActivo()||!Permisos.tieneCarnetPersonal(u.getRol()))continue;
+                rows.append("<tr><td>").append(esc(u.getNombreCompleto())).append("</td><td>").append(esc(u.getRol().etiqueta())).append("</td><td>")
+                    .append(esc(GeneradorDocumentos.codigoPersonal(u))).append("</td><td><a href='/carnet-personal?usuario=").append(u.getId()).append("' target='_blank' rel='noopener'>Carnet</a></td></tr>");
+            }
+            if(rows.isEmpty())rows.append("<tr><td colspan='4' class='empty'>No hay personal activo registrado.</td></tr>");
+            String body="<div class='page-heading'><div><div class='eyebrow'>DOCUMENTOS</div><h1>Carnets del personal</h1><p>Emite el carnet de identidad con código QR de profesores, dirección y secretaría.</p></div></div>"
+                    +"<section class='card table-card'><div class='table-wrap'><table class='grade-table'><thead><tr><th>Nombre</th><th>Cargo</th><th>ID SIGE</th><th>Documento</th></tr></thead><tbody>"+rows+"</tbody></table></div></section>";
+            return shell("Carnets del personal",body,true,s.user.getNombreCompleto());
+        }catch(SQLException e){return shell("Carnets del personal",alert("No se pudo cargar el personal. Verifica la conexión con MySQL."),true,s.user.getNombreCompleto());}
+    }
+
     private static void sendStudentCard(HttpExchange x, WebSession s, String query) throws IOException {
         if (s.user == null) { send(x, 401, "text/plain; charset=utf-8", "Inicia sesión para ver el carnet."); return; }
         try {
@@ -2517,13 +2586,15 @@ public final class WebApp {
     private static String shell(String title, String body, boolean logged, String name) {
         String stop = Boolean.TRUE.equals(LOCAL_REQUEST.get())&&Boolean.TRUE.equals(ADMIN_REQUEST.get())
                 ? "<form method='post' action='/shutdown' class='stop-form'><input type='hidden' name='_csrf' value='"+esc(currentCsrf())+"'><button class='danger' type='submit'>Detener servidor</button></form>" : "";
-        String ajustes="<div class='ajustes'>"+VisionWeb.menu(VISION_REQUEST.get(),PATH_REQUEST.get(),EstacionWeb.seccionMenu(ESTACION_REQUEST.get(),PATH_REQUEST.get())+MovimientoWeb.seccionMenu(MOVIMIENTO_REQUEST.get(),PATH_REQUEST.get()))+TemaWeb.boton(PATH_REQUEST.get())+AcercaWeb.boton()+"</div>";
+        String ajustes="<div class='ajustes'>"+VisionWeb.menu(VISION_REQUEST.get(),PATH_REQUEST.get(),EstacionWeb.seccionMenu(ESTACION_REQUEST.get(),PATH_REQUEST.get())+MovimientoWeb.seccionMenu(MOVIMIENTO_REQUEST.get(),PATH_REQUEST.get()))+TemaWeb.boton(PATH_REQUEST.get())+CitasBiblicasWeb.boton()+AcercaWeb.boton()+"</div>";
         String estacion=EstacionWeb.efectiva(ESTACION_REQUEST.get(),java.time.LocalDate.now(java.time.ZoneOffset.of(com.unev.sige.model.ZonaVisual.desplazamiento())));
         String role=ROLE_REQUEST.get();
         String academicLink="ESTUDIANTE".equals(role)?"<a href='/aula'>Aula y tareas</a><a href='/anuncios'>Anuncios</a><a href='/horarios'>Mi horario</a><a href='/conducta'>Conducta</a><a href='/materias'>Mis materias</a><a href='/inscripciones'>Inscripciones</a><a href='/boleta'>Mi boleta</a><a href='/asistencia'>Mi asistencia</a>":"PADRE".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/mis-hijos'>Mis hijos</a><a href='/conducta'>Conducta</a><a href='/materias'>Materias de mis hijos</a><a href='/boleta'>Boleta de mis hijos</a><a href='/asistencia'>Asistencia de mis hijos</a>":"PROFESOR".equals(role)?"<a href='/aula'>Aula y tareas</a><a href='/anuncios'>Anuncios</a><a href='/horarios'>Mis horarios</a><a href='/conducta'>Conducta</a><a href='/calificaciones'>Calificaciones</a><a href='/asistencia-docente'>Tomar asistencia</a><a href='/reporte-asistencia'>Reporte de asistencia</a>":"DIRECTOR".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/conducta'>Conducta</a><a href='/boleta'>Boletas y carnets</a><a href='/reporte-asistencia'>Reporte de asistencia</a><a href='/auditoria'>Auditoría</a>":"SECRETARIA".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/horarios'>Horarios</a><a href='/solicitudes'>Solicitudes</a><a href='/vinculaciones'>Vincular padres</a><a href='/boleta'>Boletas y carnets</a><a href='/reporte-asistencia'>Reporte de asistencia</a>":"ADMIN".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/horarios'>Horarios</a><a href='/conducta'>Conducta</a><a href='/usuarios'>Usuarios</a><a href='/solicitudes'>Solicitudes</a><a href='/cambiar-rol'>Cambiar rol</a><a href='/crear-profesor'>Crear profesor</a><a href='/crear-personal'>Crear personal</a><a href='/vinculaciones'>Vincular padres</a><a href='/asignaturas'>Asignaturas</a><a href='/curriculo'>Grados y currículo</a><a href='/secciones'>Secciones</a><a href='/periodos'>Períodos</a><a href='/calificaciones'>Calificaciones</a><a href='/reporte-asistencia'>Reporte de asistencia</a><a href='/auditoria'>Auditoría</a><a href='/historial-sesiones'>Historial</a>":"";if(role!=null&&!role.isEmpty())academicLink+="<a href='/herramientas'>Herramientas</a>";if("ADMIN".equals(role)||"DIRECTOR".equals(role))academicLink+="<a href='/planes'>Planes de servicio</a>";
-        String nav = logged ? "<header class='topbar'><a class='brand' href='/'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>SIGE</a><button class='menu-toggle' type='button' aria-controls='main-navigation' aria-expanded='false' aria-label='Abrir menú'>☰</button><nav class='top-nav' id='main-navigation' aria-label='Navegación principal'><a href='/'>Inicio</a><a href='/perfil'>Mi perfil</a>"+academicLink+"<a href='/reporte-inscripciones'>Reporte</a>"+stop+"</nav>"+ajustes+"<div class='account'><span>"+esc(name)+"</span><form method='post' action='/logout'>"
+        if("PROFESOR".equals(role)||"DIRECTOR".equals(role)||"SECRETARIA".equals(role))academicLink+="<a href='/carnet-personal'>Mi carnet</a>";
+        if("ADMIN".equals(role)||"DIRECTOR".equals(role)||"SECRETARIA".equals(role))academicLink+="<a href='/personal-carnets'>Carnets del personal</a>";
+        String nav = logged ? "<header class='topbar'><a class='brand' href='/'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>"+AcercaDe.NOMBRE_CORTO+"</a><button class='menu-toggle' type='button' aria-controls='main-navigation' aria-expanded='false' aria-label='Abrir menú'>☰</button><nav class='top-nav' id='main-navigation' aria-label='Navegación principal'><a href='/'>Inicio</a><a href='/perfil'>Mi perfil</a>"+academicLink+"<a href='/reporte-inscripciones'>Reporte</a>"+stop+"</nav>"+ajustes+"<div class='account'><span>"+esc(name)+"</span><form method='post' action='/logout'>"
                 +"<input type='hidden' name='_csrf' value='"+esc(currentCsrf())+"'><button class='quiet' type='submit'>Cerrar sesión</button></form>"+"</div></header>"
-                : "<header class='topbar'><a class='brand' href='/'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>SIGE</a><span class='top-note'>Sistema de gestión educativa</span>"+ajustes+"</header>";
+                : "<header class='topbar'><a class='brand' href='/'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>"+AcercaDe.NOMBRE_CORTO+"</a><nav class='public-nav' aria-label='Navegación pública'><a href='/'>Inicio</a><a href='/acerca'>Acerca de</a><a href='/acceso-qr'>Acceso QR</a><a href='/registro'>Registro</a></nav>"+ajustes+"</header>";
         nav = Accesibilidad.marcarPaginaActual(nav, PATH_REQUEST.get());
         nav = IconosWeb.agregar(nav);
         body = Accesibilidad.mejorar(body);
@@ -2531,7 +2602,7 @@ public final class WebApp {
                 +"<meta name='theme-color' content='#17324d'><meta name='apple-mobile-web-app-capable' content='yes'><title>"+esc(title)+" · SIGE</title>"
                 +"<link rel='manifest' href='/manifest.webmanifest'><link rel='icon' href='/icon.svg' type='image/svg+xml'><link rel='stylesheet' href='/styles.css'></head><body>"+EstacionWeb.capa(estacion)
                 +"<a class='skip-link' href='#contenido'>Saltar al contenido</a>"
-                +nav+"<main class='layout' id='contenido' tabindex='-1'>"+body+"</main><footer> SIGE · Sistema de Gestión Educativa · Elian Castro · Universidad Nacional Evangélica (UNEV)</footer><script src='/pwa.js' defer></script></body></html>";
+                +nav+"<main class='layout' id='contenido' tabindex='-1'>"+body+"</main><footer> "+AcercaDe.NOMBRE+" · Sistema de Gestión Educativa · Elian Castro · Universidad Nacional Evangélica (UNEV)</footer><script src='/pwa.js' defer></script>"+CitasBiblicasWeb.etiquetaScript()+"</body></html>";
     }
 
     // The request thread holds the currently rendered CSRF token in this ThreadLocal.
@@ -2704,18 +2775,25 @@ public final class WebApp {
     }
 
     private static void css(HttpExchange x) throws IOException {
-        String css;
-        try (var in=WebApp.class.getResourceAsStream("/com/unev/sige/web/styles.css")) {
-            if(in==null){send(x,404,"text/plain","No se encontró la hoja de estilos");return;}
-            css=new String(in.readAllBytes(),StandardCharsets.UTF_8);
+        RecursosEstaticos.Recurso css=RecursosEstaticos.cargar(WebApp.class,"/com/unev/sige/web/styles.css");
+        if(css==null){send(x,404,"text/plain","No se encontró la hoja de estilos");return;}
+        // Se guarda en memoria y el navegador la revalida con ETag: si no cambió, responde 304 sin cuerpo.
+        x.getResponseHeaders().set("ETag",css.etag());
+        x.getResponseHeaders().set("Cache-Control","public, max-age=0, must-revalidate");
+        if(RecursosEstaticos.coincide(x.getRequestHeaders().getFirst("If-None-Match"),css.etag())){
+            x.sendResponseHeaders(304,-1);return;
         }
-        send(x,200,"text/css; charset=utf-8",css);
+        send(x,200,"text/css; charset=utf-8",RecursosEstaticos.comoTexto(css));
     }
-    private static String manifest(){return "{\"id\":\"/\",\"name\":\"SIGE - Sistema de Gestión Educativa\",\"short_name\":\"SIGE\",\"description\":\"Portal académico SIGE\",\"start_url\":\"/\",\"scope\":\"/\",\"display\":\"standalone\",\"background_color\":\"#f3f6fa\",\"theme_color\":\"#17324d\",\"icons\":[{\"src\":\"/icon.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\",\"purpose\":\"any maskable\"}]}";}
-    private static String serviceWorker(){return "const CACHE='sige-ui-v14';const ASSETS=['/styles.css','/icon.svg','/logo.svg','/login-hero.svg','/dashboard-hero.svg','/manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname==='/'||u.pathname==='/2fa'||u.pathname==='/password')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});";}
+    private static String manifest(){return "{\"id\":\"/\",\"name\":\"" + AcercaDe.NOMBRE + " - Sistema de Gestión Educativa\",\"short_name\":\"" + AcercaDe.NOMBRE_CORTO + "\",\"description\":\"Portal académico " + AcercaDe.NOMBRE + "\",\"start_url\":\"/\",\"scope\":\"/\",\"display\":\"standalone\",\"background_color\":\"#f3f6fa\",\"theme_color\":\"#17324d\",\"icons\":[{\"src\":\"/icon.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\",\"purpose\":\"any maskable\"}]}";}
+    private static String serviceWorker(){return "const CACHE='sige-ui-v16';const ASSETS=['/styles.css','/icon.svg','/logo.svg','/login-hero.svg','/dashboard-hero.svg','/manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname==='/'||u.pathname==='/2fa'||u.pathname==='/password')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});";}
     private static String icon(){return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' role='img' aria-label='SIGE'> <rect width='512' height='512' rx='112' fill='#17324d'/> <path d='M256 196C204 166 146 164 100 184v176c46-18 104-16 156 14z' fill='#ffffff'/> <path d='M256 196c52-30 110-32 156-12v176c-46-18-104-16-156 14z' fill='#d6ece9'/> <path d='M256 196v178' stroke='#17324d' stroke-width='9' stroke-linecap='round'/> <g stroke='#0f766e' stroke-width='12' stroke-linecap='round' fill='none'> <path d='M140 238c34-10 68-6 88 6'/><path d='M140 282c34-10 68-6 88 6'/> <path d='M372 238c-34-10-68-6-88 6'/><path d='M372 282c-34-10-68-6-88 6'/> </g> <path d='M256 74l14 38 38 14-38 14-14 38-14-38-38-14 38-14z' fill='#ef6530'/> </svg>";}
     private static void send(HttpExchange x,int status,String type,String body)throws IOException{
-        byte[] data=body.getBytes(StandardCharsets.UTF_8); x.getResponseHeaders().set("Content-Type",type); if("HEAD".equalsIgnoreCase(x.getRequestMethod())){x.sendResponseHeaders(status,-1);return;}x.sendResponseHeaders(status,data.length);x.getResponseBody().write(data);
+        byte[] data=body.getBytes(StandardCharsets.UTF_8); x.getResponseHeaders().set("Content-Type",type); if("HEAD".equalsIgnoreCase(x.getRequestMethod())){x.sendResponseHeaders(status,-1);return;}
+        if(CompresionWeb.conviene(x.getRequestHeaders().getFirst("Accept-Encoding"),type,data.length)){
+            data=CompresionWeb.comprimir(data);x.getResponseHeaders().set("Content-Encoding","gzip");x.getResponseHeaders().add("Vary","Accept-Encoding");
+        }
+        x.sendResponseHeaders(status,data.length);x.getResponseBody().write(data);
     }
     /** Guarda el modo de visión (normal, daltonismo, contraste) en una cookie y vuelve a la página de origen. */
     private static void cambiarVision(HttpExchange x)throws IOException{

@@ -13,7 +13,20 @@ import java.util.Optional;
 /** Plan contratado por el centro (tabla suscripcion_centro, una fila por cambio; vale la más reciente). */
 public class SuscripcionDAO {
 
+    /** El plan casi nunca cambia: se recuerda 30 s y se olvida al cambiarlo. */
+    private static final CacheTTL<String, SuscripcionCentro> CACHE = new CacheTTL<>(30_000, 4);
+
     public Optional<SuscripcionCentro> actual() throws SQLException {
+        SuscripcionCentro guardada = CACHE.leer("actual");
+        if (guardada != null) {
+            return Optional.of(guardada);
+        }
+        Optional<SuscripcionCentro> leida = consultarActual();
+        leida.ifPresent(v -> CACHE.guardar("actual", v));
+        return leida;
+    }
+
+    private Optional<SuscripcionCentro> consultarActual() throws SQLException {
         String sql = "SELECT s.codigo_plan, " + ZonaVisual.sql("s.cambiado_en") + " AS desde, "
                 + "COALESCE(CONCAT(u.nombre, ' ', u.apellido), 'Sistema') AS quien "
                 + "FROM suscripcion_centro s LEFT JOIN usuarios u ON u.id_usuario = s.cambiado_por "
@@ -32,6 +45,7 @@ public class SuscripcionDAO {
             ps.setInt(2, idUsuario);
             ps.executeUpdate();
         }
+        CACHE.vaciar();
     }
 
     public int usuariosActivos() throws SQLException {

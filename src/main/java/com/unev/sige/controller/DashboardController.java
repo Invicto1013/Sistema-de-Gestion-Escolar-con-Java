@@ -1,5 +1,6 @@
 package com.unev.sige.controller;
 
+import com.unev.sige.model.AcercaDe;
 import com.unev.sige.app.Navegacion;
 import com.unev.sige.app.SesionActual;
 import com.unev.sige.data.SesionDAO;
@@ -77,6 +78,8 @@ public class DashboardController {
     private Button btnTema;
     @FXML
     private Button btnAyuda;
+    @FXML
+    private Button btnCita;
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
     private final List<Button> opcionesActivas = new ArrayList<>();
@@ -107,6 +110,11 @@ public class DashboardController {
         construirMenu(usuario);
         AnimacionesPanel.entradaLateral(new java.util.ArrayList<>(menuLateral.getChildren()), 45);
         mostrarInicio(usuario);
+        if (CitaEmergente.automaticas()) {
+            javafx.animation.PauseTransition espera = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(1.2));
+            espera.setOnFinished(e -> CitaEmergente.mostrar(btnCita.getScene() == null ? null : btnCita.getScene().getWindow(), true));
+            espera.play();
+        }
         menuCompacto.setPromptText("Abrir menú");
         menuCompacto.setMaxWidth(Double.MAX_VALUE);
         menuCompacto.getStyleClass().add("mobile-menu");
@@ -120,6 +128,11 @@ public class DashboardController {
                     Platform.runLater(()->adaptarLayout(scene.getWidth())));
                 Platform.runLater(()->adaptarLayout(scene.getWidth()));}
         });
+    }
+
+    @FXML
+    private void onCitaBiblica() {
+        CitaEmergente.mostrar(btnCita.getScene() == null ? null : btnCita.getScene().getWindow(), false);
     }
 
     @FXML
@@ -159,6 +172,8 @@ public class DashboardController {
         btnTema.setText(oscuro ? "☀" : "🌙");
         btnTema.setTooltip(new javafx.scene.control.Tooltip(oscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro"));
         btnAyuda.setTooltip(new javafx.scene.control.Tooltip("Acerca de SIGE"));
+        btnCita.setTooltip(new javafx.scene.control.Tooltip("Mostrar una cita bíblica (desaparece a los " + com.unev.sige.model.CitasBiblicas.SEGUNDOS_VISIBLE + " segundos)"));
+        btnCita.setAccessibleText("Mostrar una cita bíblica");
     }
 
     @FXML
@@ -260,6 +275,11 @@ public class DashboardController {
         // Reglas escolares (carga docente, riesgo de deserción, excusas, finanzas...) filtradas por rol.
         agregarOpcion("Herramientas", () -> mostrarPanelPropio(new HerramientasPanel(usuario.getRol())));
         agregarOpcion("Mis registros", () -> mostrarPanelPropio(new RegistrosHerramientasPanel(usuario)));
+        if (com.unev.sige.model.Permisos.emiteCarnetsDelPersonal(usuario.getRol())) {
+            agregarOpcion("Carnets del personal", () -> mostrarPanelPropio(new CarnetPersonalPanel(usuario)));
+        } else if (com.unev.sige.model.Permisos.tieneCarnetPersonal(usuario.getRol())) {
+            agregarOpcion("Mi carnet", () -> mostrarPanelPropio(new CarnetPersonalPanel(usuario)));
+        }
         if (com.unev.sige.model.CatalogoPlanes.puedeVer(usuario.getRol())) {
             agregarOpcion("Planes de servicio", () -> mostrarPanelPropio(new PlanesPanel(usuario.getRol())));
         }
@@ -364,7 +384,7 @@ public class DashboardController {
             usuario.cambiarContrasena(resultado.get().nueva());
             usuario.setDebeCambiarContrasena(false);
             Alert alerta = new Alert(Alert.AlertType.INFORMATION, "Tu contraseña se actualizó correctamente.");
-            alerta.setTitle("SIGE");
+            alerta.setTitle(AcercaDe.NOMBRE);
             alerta.setHeaderText(null);
             Dialogos.aplicarEstilos(alerta);
             alerta.showAndWait();
@@ -630,7 +650,7 @@ public class DashboardController {
 
     private void volverALogin() {
         try {
-            Navegacion.irA(lblBienvenida, "login.fxml", "SIGE - Inicio de sesion");
+            Navegacion.irA(lblBienvenida, "login.fxml", AcercaDe.NOMBRE + " - Inicio de sesion");
         } catch (IOException e) {
             e.printStackTrace();
         }

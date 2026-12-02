@@ -121,7 +121,7 @@ public final class PdfTabla {
                 y -= INTERLINEA;
             }
             c.append("BT /F1 8 Tf 0.45 g ").append(MARGEN).append(' ').append(MARGEN - 14).append(" Td ")
-                    .append(cadena("SIGE · " + filas.size() + " registro(s)")).append(" Tj ET\n");
+                    .append(cadena(AcercaDe.NOMBRE + " · " + filas.size() + " registro(s)")).append(" Tj ET\n");
             c.append("BT /F1 8 Tf ").append(ANCHO - MARGEN - 70).append(' ').append(MARGEN - 14).append(" Td ")
                     .append(cadena("Página " + pagina + " de " + totalPaginas)).append(" Tj ET 0 g\n");
             paginas.add(c.toString());

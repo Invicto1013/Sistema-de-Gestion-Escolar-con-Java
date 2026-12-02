@@ -96,7 +96,7 @@ public final class PlanesPanel extends VBox {
         nombre.getStyleClass().add("plan-titulo-fx");
         Label resumen = new Label(p.resumen());
         resumen.setWrapText(true);
-        Label precio = new Label("RD$ " + CatalogoPlanes.precio(p.precioMensual()) + " / mes");
+        Label precio = new Label("US$ " + CatalogoPlanes.precio(p.precioMensual()) + " / mes");
         precio.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: " + p.acento() + ";");
         t.getChildren().addAll(icono, nombre, resumen, precio);
         for (String linea : p.incluye()) {
@@ -128,7 +128,7 @@ public final class PlanesPanel extends VBox {
             Dialogos.error("Inicia sesión para cambiar el plan.");
             return;
         }
-        if (!Dialogos.confirmar("Cambiar de plan", "¿Cambiar el plan del centro a «" + p.nombre() + "» (RD$ " + CatalogoPlanes.precio(p.precioMensual()) + " / mes)?")) return;
+        if (!Dialogos.confirmar("Cambiar de plan", "¿Cambiar el plan del centro a «" + p.nombre() + "» (US$ " + CatalogoPlanes.precio(p.precioMensual()) + " / mes)?")) return;
         try {
             new SuscripcionDAO().cambiar(p.codigo(), SesionActual.getUsuario().getId());
             recargar("Plan actualizado a " + p.nombre() + ".");
