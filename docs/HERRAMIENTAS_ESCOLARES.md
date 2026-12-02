@@ -85,7 +85,7 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 | Equipo de laboratorio (MAC) | Documentos y códigos | ✓ |  | ✓ |  |  |
 
 ## Notas
-- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 96 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
+- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 101 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
 - Pruebas: `CatalogoHerramientasTest`, `HerramientasWebTest` y `ContratosHttpTest` (la web exige sesión).
 - Para agregar una herramienta: crear la regla en `model`, añadir una entrada en `CatalogoHerramientas` con sus roles y una prueba.
 - Las reglas son de apoyo. No sustituyen los reglamentos oficiales ni son expedientes: el PDF indica «solo consulta, sin valor oficial».
@@ -110,6 +110,16 @@ Cada rol tiene cinco herramientas propias (el administrador las ve todas; el dir
 | Secretario/a | Espera en la fila de atención · Expediente completo · Agenda de citas · Cuadre de caja · Vencimiento de documentos |
 
 Ninguno de estos formularios pide nombres de personas ni cédulas: solo cifras, fechas y nombres de asignaturas, aulas o documentos.
+
+## Herramientas generales (5)
+
+| Herramienta | Roles |
+|---|---|
+| Tiempo de evacuación | Director/a, profesor, secretario/a |
+| Control del botiquín | Secretario/a, director/a |
+| Adultos para una excursión (razones de referencia) | Profesor, director/a, secretario/a |
+| Monto en letras (RD$) | Secretario/a, director/a, padre o tutor |
+| Días hábiles entre dos fechas | Todos los roles |
 
 ## Registros guardados y PDF
 - **Dónde:** web `/herramientas-registros` (enlace «Mis registros» en cada herramienta) y escritorio, opción «Mis registros».

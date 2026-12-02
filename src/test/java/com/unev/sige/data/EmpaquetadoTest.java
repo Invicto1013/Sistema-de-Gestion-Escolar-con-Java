@@ -43,4 +43,31 @@ class EmpaquetadoTest {
         assertTrue(pom.contains("<targetPath>sql</targetPath>"));
         assertTrue(pom.contains("fase*.sql"));
     }
+
+    /** Clases de las mejoras recientes: si faltaran en el classpath, tampoco estarían en el JAR. */
+    private static final List<String> CLASES_CLAVE = List.of(
+            "com.unev.sige.model.ReglasPorRol", "com.unev.sige.model.CatalogoMejorasRol", "com.unev.sige.model.CalculadorNotaNecesaria",
+            "com.unev.sige.model.CalculadorCuadroHonor", "com.unev.sige.model.ValidadorChoqueHorario",
+            "com.unev.sige.model.ValidadorPromocionEstudiante", "com.unev.sige.model.ConversorNotas", "com.unev.sige.web.AccesoQr",
+            "com.unev.sige.web.PlanesWeb", "com.unev.sige.web.CompresionWeb", "com.unev.sige.data.MigracionesBD");
+
+    @Test
+    void lasMejorasRecientesEstanEnElClasspath() throws Exception {
+        for (String c : CLASES_CLAVE) assertNotNull(Class.forName(c), c);
+    }
+
+    @Test
+    void elScriptDeEmpaquetadoVerificaLasMejorasRecientes() throws Exception {
+        String bat = Files.readString(Path.of("empaquetar.bat"));
+        for (String c : CLASES_CLAVE) {
+            assertTrue(bat.contains(c.replace('.', '/') + ".class"), "empaquetar.bat no verifica " + c);
+        }
+    }
+
+    @Test
+    void laVersionVisibleTieneSusNovedadesYSuRegistroDeCambios() throws Exception {
+        String v = com.unev.sige.model.AcercaDe.VERSION;
+        assertTrue(Files.exists(Path.of("docs", "NOVEDADES_v" + v + ".md")), "falta docs/NOVEDADES_v" + v + ".md (lo cita el workflow de release)");
+        assertTrue(Files.readString(Path.of("docs", "change-log.md")).contains("| v" + v + " |"), "change-log sin la fila v" + v);
+    }
 }

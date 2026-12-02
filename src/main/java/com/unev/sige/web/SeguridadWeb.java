@@ -81,6 +81,7 @@ final class SeguridadWeb {
         h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
         h.set("Cross-Origin-Opener-Policy", "same-origin");
         h.set("Cross-Origin-Resource-Policy", "same-origin");
+        h.set("X-Permitted-Cross-Domain-Policies", "none");
         if (https) {
             h.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
         }

@@ -48,6 +48,7 @@ class SeguridadWebTest {
         SeguridadWeb.aplicarCabeceras(sin, false);
         assertFalse(sin.containsKey("Strict-Transport-Security"));
         assertTrue(sin.containsKey("Permissions-Policy"));
+        assertEquals("none", sin.getFirst("X-Permitted-Cross-Domain-Policies"));
         Headers con = new Headers();
         SeguridadWeb.aplicarCabeceras(con, true);
         assertTrue(con.getFirst("Strict-Transport-Security").startsWith("max-age="));

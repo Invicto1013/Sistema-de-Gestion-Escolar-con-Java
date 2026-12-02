@@ -57,4 +57,14 @@ class PoliticaContrasenaTest {
         String larga = "a1".repeat(37);
         assertNotNull(PoliticaContrasena.validar(larga));
     }
+
+    @Test
+    @DisplayName("Rechaza contraseñas muy comunes aunque cumplan letras y números")
+    void validar_contrasenaComun_seRechaza() {
+        assertNotNull(PoliticaContrasena.validar("Password1"));
+        assertNotNull(PoliticaContrasena.validar("QWERTY123"));
+        assertNotNull(PoliticaContrasena.validar(" admin1234 "));
+        assertNull(PoliticaContrasena.validar("Clave123"));
+        assertNull(PoliticaContrasena.validar("Clave2026"));
+    }
 }

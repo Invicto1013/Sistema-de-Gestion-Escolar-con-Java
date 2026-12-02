@@ -239,4 +239,68 @@ class MejorasPorRolTest {
         assertTrue(r.texto().startsWith("No se pudo calcular"));
         assertEquals(25, IDS_PROFESOR.size() + IDS_ESTUDIANTE.size() + IDS_PADRE.size() + IDS_DIRECTOR.size() + IDS_SECRETARIA.size());
     }
+
+    // ---- Generales ----
+    @Test
+    void montoEnLetras() {
+        assertEquals("mil doscientos treinta y cuatro", ReglasPorRol.General.enLetras(1234));
+        assertEquals("veintiún mil", ReglasPorRol.General.enLetras(21000));
+        assertEquals("treinta y un mil uno", ReglasPorRol.General.enLetras(31001));
+        assertEquals("cien", ReglasPorRol.General.enLetras(100));
+        assertEquals("ciento uno", ReglasPorRol.General.enLetras(101));
+        assertEquals("un millón", ReglasPorRol.General.enLetras(1_000_000));
+        assertEquals("dos millones quinientos mil", ReglasPorRol.General.enLetras(2_500_000));
+        assertEquals("cero", ReglasPorRol.General.enLetras(0));
+        assertEquals("novecientos noventa y nueve millones novecientos noventa y nueve mil novecientos noventa y nueve", ReglasPorRol.General.enLetras(999_999_999));
+        assertThrows(IllegalArgumentException.class, () -> ReglasPorRol.General.enLetras(1_000_000_000L));
+        String t = ReglasPorRol.General.montoEnLetras(new BigDecimal("2500.5"));
+        assertEquals("Dos mil quinientos pesos con 50/100 (RD$ 2,500.50)", t);
+        assertEquals("Un peso con 00/100 (RD$ 1.00)", ReglasPorRol.General.montoEnLetras(BigDecimal.ONE));
+        assertTrue(ReglasPorRol.General.montoEnLetras(new BigDecimal("21")).startsWith("Veintiún pesos"));
+        assertTrue(ReglasPorRol.General.montoEnLetras(new BigDecimal("1031")).startsWith("Mil treinta y un pesos"));
+        assertTrue(ReglasPorRol.General.montoEnLetras(new BigDecimal("2000000")).contains("millones de pesos"));
+        assertThrows(IllegalArgumentException.class, () -> ReglasPorRol.General.montoEnLetras(new BigDecimal("-1")));
+    }
+
+    @Test
+    void simulacroDeEvacuacion() {
+        String t = ReglasPorRol.General.simulacroDeEvacuacion(320, 3, 40, 4); // 320/120 = 2.67
+        assertTrue(t.contains("2.67 min") && t.contains("Cumple"), t);
+        String t2 = ReglasPorRol.General.simulacroDeEvacuacion(320, 1, 40, 4); // 8 min -> 2 salidas
+        assertTrue(t2.contains("8.0 min") && t2.contains("harían falta 2 salidas (1 más)"), t2);
+        assertThrows(IllegalArgumentException.class, () -> ReglasPorRol.General.simulacroDeEvacuacion(10, 0, 40, 4));
+    }
+
+    @Test
+    void controlDeBotiquin() {
+        String t = ReglasPorRol.General.controlDeBotiquin(List.of("Gasas;12;20", "Alcohol;0;2", "Curitas;40;30"));
+        assertTrue(t.contains("Agotados: Alcohol") && t.contains("Gasas (faltan 8.0)") && t.contains("En orden: 1 de 3"), t);
+        assertThrows(IllegalArgumentException.class, () -> ReglasPorRol.General.controlDeBotiquin(List.of("Gasas;-1;2")));
+    }
+
+    @Test
+    void supervisionDeExcursion() {
+        assertTrue(ReglasPorRol.General.supervisionDeExcursion(42, "Primaria alta (4.º a 6.º)").contains("al menos 3 adultos"));
+        assertTrue(ReglasPorRol.General.supervisionDeExcursion(8, "Inicial").contains("al menos 1 adulto "));
+        assertThrows(IllegalArgumentException.class, () -> ReglasPorRol.General.supervisionDeExcursion(8, "Otro"));
+    }
+
+    @Test
+    void diasHabiles() {
+        // 2026-12-01 es martes; del 1 al 14: 2 fines de semana (6,7,13,14) -> 10 días laborables, menos un feriado (día 8).
+        String t = ReglasPorRol.General.diasHabiles(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 14), List.of("2026-12-08", "2026-12-12"));
+        assertTrue(t.contains("Días del rango: 14") && t.contains("Fines de semana: 4") && t.contains("Feriados en días laborables: 1") && t.contains("Días hábiles: 9"), t);
+        assertThrows(IllegalArgumentException.class, () -> ReglasPorRol.General.diasHabiles(LocalDate.of(2026, 12, 14), LocalDate.of(2026, 12, 1), List.of()));
+    }
+
+    @Test
+    void lasHerramientasGeneralesTienenSusRoles() {
+        for (String id : List.of("simulacro-evacuacion", "control-botiquin", "supervision-excursion", "monto-en-letras", "dias-habiles")) {
+            HerramientaEscolar h = CatalogoHerramientas.buscar(id).orElseThrow();
+            assertTrue(h.visiblePara(Rol.ADMIN) && h.visiblePara(Rol.DIRECTOR) && h.visiblePara(Rol.SECRETARIA), id);
+            assertTrue(h.ejecutar(h.valoresIniciales()).exito(), id + " -> " + h.ejecutar(h.valoresIniciales()).texto());
+        }
+        assertFalse(CatalogoHerramientas.buscar("control-botiquin").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+        assertTrue(CatalogoHerramientas.buscar("dias-habiles").orElseThrow().visiblePara(Rol.ESTUDIANTE));
+    }
 }
