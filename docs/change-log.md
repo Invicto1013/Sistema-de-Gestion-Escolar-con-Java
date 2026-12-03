@@ -112,3 +112,47 @@ TiDB no es MySQL al 100 %.
 - 2026-11-28: Seguridad escolar: evaluación de protocolos de simulacro `SIM-YYYY-XXXX` (`ValidadorProtocoloSimulacro.java`).
 - 2026-11-28: Catálogo por roles: vinculación de las 20 mejoras recientes a `ADMIN`, `DIRECTOR`, `SECRETARIA`, `PROFESOR`, `ESTUDIANTE` y `PADRE` en `CatalogoHerramientas` (56 herramientas) e `IconosHerramientas`.
 - 2026-11-28: Catálogo ampliado a 66 herramientas: se vinculan por rol 10 reglas que no tenían entrada (asistencia semestral, nivelación, planificación semanal, capacitación docente, horas de suplencia, índice nutricional, control de visitantes, protocolo de convivencia, cambio de sección y tasa de promoción), con pruebas unitarias propias (`CatalogoHerramientas`, `IconosHerramientas`).
+- 2026-12-02: Autorización de imagen: validación de consentimientos `IMG-YYYY-XXXX` (`ValidadorAutorizacionImagen.java`).
+- 2026-12-02: Caja chica escolar: control de comprobantes y reposición `CAJA-` (`CalculadorFondoCajaChica.java`).
+- 2026-12-02: Donaciones institucionales: validación `DON-YYYY-XXXX` y actas (`ValidadorDonacionInstitucional.java`).
+- 2026-12-02: Mora anual: recargo progresivo por tramos de 15 días (`CalculadorMoraMatriculaAnual.java`).
+- 2026-12-02: Proveedores escolares: vigencia de contratos `PROV-YYYY-XXXX` (`ValidadorContratoProveedorEscolar.java`).
+- 2026-12-02: Voluntariado familiar: inscripción en brigadas `VOL-YYYY-XXXX` (`ValidadorVoluntariadoFamiliar.java`).
+- 2026-12-02: Asamblea de padres: quórum y votación `ASAM-YYYY-XXXX` (`GestorAsambleaGeneralPadres.java`).
+- 2026-12-02: Beca deportiva y cultural: postulaciones `BDC-YYYY-XXXX` (`ValidadorBecaDeportivaCultural.java`).
+- 2026-12-02: Constancias de estudio: validación `CONST-YYYY-XXXXX` (`ValidadorCodigoConstanciaEstudio.java`).
+- 2026-12-02: Sellos digitales: generación y validación `SELLO-XXXX-XXXX` (`ValidadorSelloDigitalBoleta.java`).
+- 2026-12-02: Catálogo ampliado a 76 herramientas: vinculación por rol de las 10 nuevas mejoras en `CatalogoHerramientas` e `IconosHerramientas`.
+- 2026-12-02: Limpieza de advertencias: eliminadas importaciones sin uso y reemplazo de importaciones comodín por explícitas en modelos y pruebas JUnit.
+- 2026-12-02: Homologación de asignaturas: validación `HOM-YYYY-XXXX` (`ValidadorHomologacionAsignatura.java`).
+- 2026-12-02: Ponderación trimestral: cálculo ponderado 30/35/35 (`CalculadorPonderacionTrimestral.java`).
+- 2026-12-02: Exoneración de examen final: elegibilidad `EXO-YYYY-XXXX` (`ValidadorExoneracionExamenFinal.java`).
+- 2026-12-02: Club de lectura escolar: control de cupo `CLB-YYYY-XXXX` (`GestorClubLecturaEscolar.java`).
+- 2026-12-02: Permiso de ausencia docente: licencias `PAD-YYYY-XXXX` con suplente (`ValidadorPermisoAusenciaDocente.java`).
+- 2026-12-02: Evaluación entre pares docentes: promedio de 4 criterios (`CalculadorEvaluacionParesDocente.java`).
+- 2026-12-02: Publicación académica docente: material `PUBD-YYYY-XXXX` (`ValidadorPublicacionAcademicaDocente.java`).
+- 2026-12-02: Botiquín de aula: inspección de vigencia e insumos `BOT-YYYY-XXXX` (`ValidadorBotiquinAula.java`).
+- 2026-12-02: Alergias médicas: alertas a medicamentos `MED-YYYY-XXXX` (`ValidadorAlergiaMedicamento.java`).
+- 2026-12-02: Transporte seguro: checklist de unidad `TRN-YYYY-XXXX` (`GestorProtocoloTransporteSeguro.java`).
+- 2026-12-02: Dieta especial: solicitudes médicas en comedor `DIE-YYYY-XXXX` (`ValidadorDietaEspecialComedor.java`).
+- 2026-12-02: Depreciación de equipos: cálculo lineal anual (`CalculadorDepreciacionEquipoEscolar.java`).
+- 2026-12-02: Orden de compra escolar: cotizaciones comparativas `OC-YYYY-XXXX` (`ValidadorOrdenCompraEscolar.java`).
+- 2026-12-02: Viáticos docentes: cálculo por excursión (`CalculadorViaticoExcursionDocente.java`).
+- 2026-12-02: Salón de actos: reservas por aforo `SALON-YYYY-XXXX` (`ValidadorReservaSalonActos.java`).
+- 2026-12-02: Buzón familiar: sugerencias categorizadas `SUG-YYYY-XXXX` (`ValidadorBuzonSugerenciasFamiliar.java`).
+- 2026-12-02: Escuela de verano familiar: talleres `VER-YYYY-XXXX` (`GestorEscuelaVeranoFamiliar.java`).
+- 2026-12-02: Reconocimiento familiar: nominaciones `REC-YYYY-XXXX` (`ValidadorReconocimientoFamiliar.java`).
+- 2026-12-02: Expediente digital: validación `EXP-YYYY-XXXXX` (`ValidadorCodigoExpedienteDigital.java`).
+- 2026-12-02: Diploma de graduación: validación `DIP-YYYY-XXXXX` (`ValidadorCodigoDiplomaGraduacion.java`).
+- 2026-12-02: Catálogo ampliado a 96 herramientas: vinculación por rol de las 20 nuevas mejoras en `CatalogoHerramientas` e `IconosHerramientas`.
+- 2026-12-02: Recursos didácticos digitales: validación `DID-YYYY-XXXX` (`ValidadorRecursoDidactico.java`).
+- 2026-12-02: Promedio ponderado por créditos: clasificación de rendimiento (`CalculadorPromedioPonderadoCreditos.java`).
+- 2026-12-02: Tutoría individual docente: agenda `TIND-YYYY-XXXX` (`ValidadorTutoriaIndividualDocente.java`).
+- 2026-12-02: Antigüedad docente: bonificación escalonada por años de servicio (`CalculadorAntiguedadDocente.java`).
+- 2026-12-02: Evacuación por aula: bitácora de simulacros `EVAC-YYYY-XXXX` (`ValidadorSimulacroEvacuacionAula.java`).
+- 2026-12-02: Control térmico de comedor: rangos seguros `TEMP-YYYY-XXXX` (`ValidadorControlTemperaturaComedor.java`).
+- 2026-12-02: Costo de excursión: prorrateo por alumno (`CalculadorCostoExcursionPorAlumno.java`).
+- 2026-12-02: Baja de mobiliario: actas de descargo `BAJA-YYYY-XXXX` (`ValidadorBajaMobiliarioEscolar.java`).
+- 2026-12-02: Comité de padres: directiva de curso `CPC-YYYY-XXXX` (`ValidadorComitePadresCurso.java`).
+- 2026-12-02: Solicitud de transcript: validación `TRNS-YYYY-XXXXX` (`ValidadorCodigoSolicitudTranscript.java`).
+- 2026-12-02: Catálogo ampliado a 106 herramientas: vinculación por rol de las 10 nuevas mejoras en `CatalogoHerramientas` e `IconosHerramientas`.

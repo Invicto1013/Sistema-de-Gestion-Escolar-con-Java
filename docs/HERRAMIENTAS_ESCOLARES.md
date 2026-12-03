@@ -85,7 +85,7 @@ Módulo que hace visibles, según el rol, las reglas escolares del paquete `com.
 | Equipo de laboratorio (MAC) | Documentos y códigos | ✓ |  | ✓ |  |  |
 
 ## Notas
-- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 105 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
+- Código: `HerramientaEscolar` (modelo del formulario), `CatalogoHerramientas` (las 145 entradas), `HerramientasWeb` (HTML) y `HerramientasPanel` (JavaFX).
 - Pruebas: `CatalogoHerramientasTest`, `HerramientasWebTest` y `ContratosHttpTest` (la web exige sesión).
 - Para agregar una herramienta: crear la regla en `model`, añadir una entrada en `CatalogoHerramientas` con sus roles y una prueba.
 - Las reglas son de apoyo. No sustituyen los reglamentos oficiales ni son expedientes: el PDF indica «solo consulta, sin valor oficial».

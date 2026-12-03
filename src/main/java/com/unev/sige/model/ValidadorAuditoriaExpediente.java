@@ -2,7 +2,10 @@ package com.unev.sige.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.*;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * Audita la completitud de documentos obligatorios en el expediente estudiantil del SIGE.
