@@ -59,4 +59,15 @@ class LimitesCamposTest {
         String msg = LimitesCampos.validar("/registro", Map.of("nombre", "<script>".repeat(10)));
         assertTrue(!msg.contains("<script>"));
     }
+
+    @Test
+    void elIdentificadorDeCualquierHerramientaCabeEnSuFormulario() {
+        int maximo = LimitesCampos.maximo("/herramienta", "id");
+        for (com.unev.sige.model.HerramientaEscolar h : com.unev.sige.model.CatalogoHerramientas.todas()) {
+            assertTrue(h.id().length() <= maximo, "id demasiado largo para el formulario: " + h.id());
+            assertNull(LimitesCampos.validar("/herramienta", Map.of("id", h.id())));
+        }
+        assertEquals(20, LimitesCampos.maximo("/solicitud", "id"), "los demás id siguen siendo numéricos");
+        assertNotNull(LimitesCampos.validar("/herramienta", Map.of("id", "x".repeat(61))));
+    }
 }
