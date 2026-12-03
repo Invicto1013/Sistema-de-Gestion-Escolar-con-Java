@@ -156,3 +156,4 @@ TiDB no es MySQL al 100 %.
 - 2026-12-02: Comité de padres: directiva de curso `CPC-YYYY-XXXX` (`ValidadorComitePadresCurso.java`).
 - 2026-12-02: Solicitud de transcript: validación `TRNS-YYYY-XXXXX` (`ValidadorCodigoSolicitudTranscript.java`).
 - 2026-12-02: Catálogo ampliado a 106 herramientas: vinculación por rol de las 10 nuevas mejoras en `CatalogoHerramientas` e `IconosHerramientas`.
+| v1.7.0 | 2026-12-03 | Asistente virtual de ayuda (web y escritorio, sin servicios externos, ver `docs/ASISTENTE_VIRTUAL.md`); catálogo de citas bíblicas ampliado de 16 a 126; incluye las 40 herramientas escolares nuevas del PR #39 (145 en total). |
