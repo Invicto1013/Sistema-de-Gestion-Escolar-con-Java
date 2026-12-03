@@ -9,7 +9,7 @@ SIGE puede mostrar una cita bíblica como mensaje emergente. El mensaje **desapa
 - Accesible: la web lo anuncia con `role="status"`, respeta el modo oscuro, el alto contraste y `prefers-reduced-motion`, y se adapta a móvil.
 
 ## Texto de las citas
-Son versículos completos de la **Reina-Valera 1909**, que es de dominio público, con su ortografía original (por eso aparece «á» o «guiaráme»). Se contrastaron uno a uno con el texto de esa versión. Otras versiones, como la Reina-Valera 1960, tienen derechos de autor y no se incluyen.
+Son versículos completos de la **Reina-Valera 1909**, que es de dominio público, con su ortografía original (por eso aparece «á» o «guiaráme»). Son **126 citas**, copiadas y contrastadas una a una con el texto completo de esa versión (sin encabezados de salmo). Otras versiones, como la Reina-Valera 1960, tienen derechos de autor y no se incluyen.
 
 Para añadir citas, edita la lista de `CitasBiblicas.java` usando solo versículos completos de la misma versión; `CitasBiblicasTest` comprueba el formato y que no haya referencias repetidas.
 

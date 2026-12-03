@@ -80,6 +80,8 @@ public class DashboardController {
     private Button btnAyuda;
     @FXML
     private Button btnCita;
+    @FXML
+    private Button btnAsistente;
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
     private final List<Button> opcionesActivas = new ArrayList<>();
@@ -136,6 +138,11 @@ public class DashboardController {
     }
 
     @FXML
+    private void onAsistente() {
+        AsistenteDialogo.mostrar(btnAsistente.getScene() == null ? null : btnAsistente.getScene().getWindow());
+    }
+
+    @FXML
     private void onAcercaDe() {
         AcercaDeDialogo.mostrar();
     }
@@ -174,6 +181,8 @@ public class DashboardController {
         btnAyuda.setTooltip(new javafx.scene.control.Tooltip("Acerca de SIGE"));
         btnCita.setTooltip(new javafx.scene.control.Tooltip("Mostrar una cita bíblica (desaparece a los " + com.unev.sige.model.CitasBiblicas.SEGUNDOS_VISIBLE + " segundos)"));
         btnCita.setAccessibleText("Mostrar una cita bíblica");
+        btnAsistente.setTooltip(new javafx.scene.control.Tooltip("Asistente virtual: te ayuda con problemas del sistema"));
+        btnAsistente.setAccessibleText("Abrir el asistente virtual");
     }
 
     @FXML

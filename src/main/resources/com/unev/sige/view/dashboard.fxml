@@ -29,6 +29,7 @@
             <Button fx:id="btnVision" onAction="#onCambiarVision" text="👁" />
             <Button fx:id="btnTema" onAction="#onCambiarTema" text="🌙" />
             <Button fx:id="btnCita" onAction="#onCitaBiblica" text="📖" />
+            <Button fx:id="btnAsistente" onAction="#onAsistente" text="🤖" />
             <Button fx:id="btnAyuda" onAction="#onAcercaDe" text="❓" />
             <Button fx:id="btnCerrarSesion" onAction="#onCerrarSesion" text="Cerrar sesión" />
         </HBox>

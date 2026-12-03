@@ -19,7 +19,7 @@ class CitasBiblicasTest {
     @Test
     void lasCitasSonVersiculosCompletosConSuReferencia() {
         Set<String> referencias = new HashSet<>();
-        assertTrue(CitasBiblicas.todas().size() >= 16);
+        assertTrue(CitasBiblicas.todas().size() > 100, "el catálogo debe tener más de 100 citas");
         for (CitasBiblicas.Cita c : CitasBiblicas.todas()) {
             assertTrue(c.texto().length() >= 20, c.referencia());
             assertTrue(c.texto().matches(".*[.?!]$"), "el versículo debe terminar en punto: " + c.referencia());
@@ -44,13 +44,13 @@ class CitasBiblicasTest {
         Random azar = new Random(1);
         CitasBiblicas.Cita anterior = null;
         Set<CitasBiblicas.Cita> vistas = new HashSet<>();
-        for (int i = 0; i < 500; i++) {
+        for (int i = 0; i < 2000; i++) {
             CitasBiblicas.Cita c = CitasBiblicas.aleatoriaDistinta(azar, anterior);
             assertNotEquals(anterior, c);
             vistas.add(c);
             anterior = c;
         }
-        assertTrue(vistas.size() > 10, "debe recorrer buena parte de la lista");
+        assertTrue(vistas.size() > 60, "debe recorrer buena parte de la lista");
     }
 
     @Test
