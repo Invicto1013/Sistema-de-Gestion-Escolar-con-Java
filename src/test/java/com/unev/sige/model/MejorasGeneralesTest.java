@@ -55,6 +55,6 @@ class MejorasGeneralesTest {
         String t = ReglasPorRol.General.consumoDePapel(800, 20, 500, new BigDecimal("380")); // 16000 hojas = 32 resmas
         assertTrue(t.contains("Hojas al mes: 16000") && t.contains("Resmas necesarias: 32") && t.contains("RD$ 12,160.00") && t.contains("RD$ 121,600.00"), t);
         assertThrows(IllegalArgumentException.class, () -> ReglasPorRol.General.consumoDePapel(800, 40, 500, BigDecimal.ONE));
-        assertEquals(105, CatalogoHerramientas.todas().size());
+        assertEquals(145, CatalogoHerramientas.todas().size());
     }
 }

@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Test;
 class CatalogoHerramientasTest {
 
     @Test
-    void elCatalogoTieneLas106HerramientasConIdentificadoresUnicos() {
+    void elCatalogoTieneLas145HerramientasConIdentificadoresUnicos() {
         Set<String> ids = new HashSet<>();
         CatalogoHerramientas.todas().forEach(h -> assertTrue(ids.add(h.id()), "id repetido: " + h.id()));
-        assertEquals(106, ids.size());
+        assertEquals(145, ids.size());
     }
 
     @Test
@@ -35,7 +35,7 @@ class CatalogoHerramientasTest {
             assertTrue(h.visiblePara(Rol.ADMIN), h.id());
             assertFalse(h.campos().isEmpty(), h.id());
         }
-        assertEquals(106, CatalogoHerramientas.paraRol(Rol.ADMIN).size());
+        assertEquals(145, CatalogoHerramientas.paraRol(Rol.ADMIN).size());
     }
 
     @Test
@@ -147,7 +147,7 @@ class CatalogoHerramientasTest {
             total += lista.size();
             for (int i = 1; i < lista.size(); i++) assertTrue(c.compare(lista.get(i - 1).titulo(), lista.get(i).titulo()) <= 0, lista.get(i).titulo());
         }
-        assertEquals(106, total);
+        assertEquals(145, total);
         assertFalse(CatalogoHerramientas.porGrupo(Rol.ESTUDIANTE).containsKey("Docentes"));
         for (Rol r : Rol.values()) assertFalse(CatalogoHerramientas.porGrupo(r).isEmpty(), r.name());
         assertTrue(CatalogoHerramientas.buscar("meta-lectura").orElseThrow().visiblePara(Rol.PADRE));
