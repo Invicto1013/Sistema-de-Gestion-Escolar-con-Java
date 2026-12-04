@@ -600,3 +600,11 @@ html[data-tema=oscuro]:not([data-vision=contraste]) button.brand{color:#dbe6f1}
 html[data-vision=contraste] .login-card{background:#fff;color:#000;border:2px solid #000}
 html[data-vision=contraste] .login-alt,html[data-vision=contraste] .ver-clave{color:#000;border-color:#000}
 @media (prefers-reduced-motion:reduce){.brand-chevron{transition:none}}
+
+/* ---- El desplegable de «Modo de visión» no debe salirse de la pantalla dentro del menú plegable ---- */
+.topbar-plegable .vision-menu{position:static}
+.topbar-plegable .vision-panel{left:0;right:auto;top:calc(100% + 6px);width:max-content;max-width:calc(100vw - 24px)}
+@media(max-width:700px){
+.topbar:not(.topbar-plegable) .vision-menu{position:static}
+.topbar:not(.topbar-plegable) .vision-panel{left:0;right:auto;top:calc(100% + 6px);width:max-content;max-width:calc(100vw - 24px)}
+}
