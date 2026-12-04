@@ -23,11 +23,7 @@ public final class DashboardDAO {
 
     public Datos cargar(Rol rol, int idUsuario) throws SQLException {
         Alcance a=alcance(rol);
-        String base=" FROM inscripciones i JOIN detalle_inscripciones d ON d.id_inscripcion=i.id_inscripcion "
-                +"JOIN secciones s ON s.id_seccion=d.id_seccion JOIN asignaturas m ON m.id_asignatura=s.id_asignatura "
-                +"JOIN estudiantes e ON e.id_estudiante=i.id_estudiante "
-                +"LEFT JOIN calificaciones c ON c.id_detalle_inscripcion=d.id_detalle_inscripcion "
-                +a.joins();
+        String base=consultaBase(rol);
         Indicadores indicadores;
         String sql="SELECT COUNT(DISTINCT d.id_detalle_inscripcion) inscripciones, "
                 +"COUNT(DISTINCT i.id_estudiante) estudiantes, COUNT(DISTINCT s.id_seccion) secciones, "
@@ -84,7 +80,21 @@ public final class DashboardDAO {
         return new Datos(indicadores,List.copyOf(materias),List.copyOf(estados),List.copyOf(movimientos));
     }
 
-    private Alcance alcance(Rol rol) {
+    /**
+     * FROM y JOIN comunes de todas las consultas del panel. Siempre termina en un espacio: las consultas le añaden
+     * después «LEFT JOIN», «JOIN» o «WHERE», y sin ese espacio el rol PADRE (cuyo alcance añade un JOIN) producía
+     * SQL inválido («...ep.id_padreLEFT JOIN...») y el panel mostraba «No se pudieron cargar los datos».
+     */
+    static String consultaBase(Rol rol) {
+        Alcance a=alcance(rol);
+        return " FROM inscripciones i JOIN detalle_inscripciones d ON d.id_inscripcion=i.id_inscripcion "
+                +"JOIN secciones s ON s.id_seccion=d.id_seccion JOIN asignaturas m ON m.id_asignatura=s.id_asignatura "
+                +"JOIN estudiantes e ON e.id_estudiante=i.id_estudiante "
+                +"LEFT JOIN calificaciones c ON c.id_detalle_inscripcion=d.id_detalle_inscripcion "
+                +a.joins()+" ";
+    }
+
+    private static Alcance alcance(Rol rol) {
         return switch(rol) {
             case ADMIN, DIRECTOR, SECRETARIA -> new Alcance("","",false);
             case PROFESOR -> new Alcance(""," WHERE s.id_profesor=?",true);
