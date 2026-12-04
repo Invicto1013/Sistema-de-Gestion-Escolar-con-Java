@@ -37,4 +37,14 @@ class RecursosEstaticosTest {
         assertTrue(RecursosEstaticos.comoTexto(a).length() > 100);
         assertNull(RecursosEstaticos.cargar(RecursosEstaticos.class, "/no/existe.css"));
     }
+
+    @Test
+    void elDesplegableDeVisionNoSeSaleDeLaPantallaEnElMenuPlegable() throws Exception {
+        String css = new String(RecursosEstaticosTest.class.getResourceAsStream("/com/unev/sige/web/styles.css").readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        // En la barra plegable el ojo es el primer botón: si el panel se alineara a la derecha (right:0) quedaría cortado a la izquierda.
+        assertTrue(css.contains(".topbar-plegable .vision-panel{left:0;right:auto;"));
+        assertTrue(css.contains(".topbar:not(.topbar-plegable) .vision-panel{left:0;right:auto;"));
+        assertTrue(css.contains(".topbar-plegable .vision-menu{position:static}"));
+    }
 }
