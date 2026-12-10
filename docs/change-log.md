@@ -160,3 +160,4 @@ TiDB no es MySQL al 100 %.
 | v1.7.1 | 2026-12-03 | Login rediseñado (tarjeta única, botones de QR y registro, mostrar contraseña); barra superior plegable abierta por el logo; corregido «El campo id es demasiado largo» en herramientas con identificador largo; sin desbordamiento horizontal en móvil. |
 | v1.7.2 | 2026-12-04 | Corregido el desplegable «Modo de visión» del menú plegable (login y móvil), que se abría fuera de la pantalla y tapaba el formulario. |
 | v1.7.3 | 2026-12-04 | Corregido el panel del rol padre/tutor, que fallaba por una consulta SQL con las cláusulas pegadas; prueba para todos los roles. |
+| v1.8.0 | 2026-12-09 | Catálogo de centros educativos (escuelas, liceos y politécnicos) con «Centro principal» por defecto, asignación de personas y auditoría; solo ADMIN y DIRECTOR (ver `docs/CATALOGO_CENTROS.md`). |

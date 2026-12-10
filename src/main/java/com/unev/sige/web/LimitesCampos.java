@@ -40,6 +40,8 @@ final class LimitesCampos {
     static int maximo(String ruta, String campo) {
         if ("nombre".equals(campo) && "/guardar-asignatura".equals(ruta)) return 100;
         if ("id".equals(campo) && "/herramienta".equals(ruta)) return 60; // identificador de texto de la herramienta (hasta 29 caracteres, ej. publicacion-academica-docente)
+        if ("/centros".equals(ruta) && "nombre".equals(campo)) return 120; // nombre del centro educativo
+        if ("/centros".equals(ruta) && "codigo".equals(campo)) return 20;  // código del centro (ej. LIC-001)
         if (campo != null && campo.startsWith("f_")) return 2000; // campos de las herramientas escolares
         Integer largo = MAXIMOS.get(campo);
         if (largo != null) return largo;

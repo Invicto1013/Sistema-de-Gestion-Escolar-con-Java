@@ -7,6 +7,7 @@ import com.unev.sige.data.Autenticacion2FADAO;
 import com.unev.sige.data.AnuncioDAO;
 import com.unev.sige.data.HerramientaRegistroDAO;
 import com.unev.sige.data.SuscripcionDAO;
+import com.unev.sige.data.CentroDAO;
 import com.unev.sige.data.AsistenciaDAO;
 import com.unev.sige.data.AuditoriaDAO;
 import com.unev.sige.data.AulaDAO;
@@ -224,6 +225,7 @@ public final class WebApp {
                     case "/carnet-personal" -> sendStaffCard(x, s, x.getRequestURI().getRawQuery());
                     case "/2fa" -> page(x, s, mfaPage(s, null));
                     case "/planes" -> page(x, s, planesPage(s, null));
+                    case "/centros" -> page(x, s, centrosPage(s, null));
                     case "/personal-carnets" -> page(x, s, staffCardsPage(s));
                     case "/herramientas" -> page(x, s, herramientasPage(s, queryValue(x.getRequestURI().getRawQuery(), "abrir")));
                     case "/herramienta" -> page(x, s, herramientaPage(s, x.getRequestURI().getRawQuery(), null, null));
@@ -253,6 +255,9 @@ public final class WebApp {
                 case "/herramienta" -> runHerramienta(x, s, form);
                 case "/herramientas-registro-eliminar" -> deleteRegistro(x, s, form);
                 case "/planes" -> cambiarPlan(x, s, form);
+                case "/centros" -> crearCentro(x, s, form);
+                case "/centros-estado" -> estadoCentro(x, s, form);
+                case "/centros-asignar" -> asignarCentro(x, s, form);
                 case "/registro" -> registrar(x, s, form);
                 case "/solicitud" -> requestAction(x, s, form);
                 case "/verify-2fa" -> verifyMfa(x, s, form);
@@ -2604,7 +2609,7 @@ public final class WebApp {
         String ajustes="<div class='ajustes' id='ajustes-panel'>"+VisionWeb.menu(VISION_REQUEST.get(),PATH_REQUEST.get(),EstacionWeb.seccionMenu(ESTACION_REQUEST.get(),PATH_REQUEST.get())+MovimientoWeb.seccionMenu(MOVIMIENTO_REQUEST.get(),PATH_REQUEST.get()))+TemaWeb.boton(PATH_REQUEST.get())+CitasBiblicasWeb.boton()+AcercaWeb.boton()+"</div>";
         String estacion=EstacionWeb.efectiva(ESTACION_REQUEST.get(),java.time.LocalDate.now(java.time.ZoneOffset.of(com.unev.sige.model.ZonaVisual.desplazamiento())));
         String role=ROLE_REQUEST.get();
-        String academicLink="ESTUDIANTE".equals(role)?"<a href='/aula'>Aula y tareas</a><a href='/anuncios'>Anuncios</a><a href='/horarios'>Mi horario</a><a href='/conducta'>Conducta</a><a href='/materias'>Mis materias</a><a href='/inscripciones'>Inscripciones</a><a href='/boleta'>Mi boleta</a><a href='/asistencia'>Mi asistencia</a>":"PADRE".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/mis-hijos'>Mis hijos</a><a href='/conducta'>Conducta</a><a href='/materias'>Materias de mis hijos</a><a href='/boleta'>Boleta de mis hijos</a><a href='/asistencia'>Asistencia de mis hijos</a>":"PROFESOR".equals(role)?"<a href='/aula'>Aula y tareas</a><a href='/anuncios'>Anuncios</a><a href='/horarios'>Mis horarios</a><a href='/conducta'>Conducta</a><a href='/calificaciones'>Calificaciones</a><a href='/asistencia-docente'>Tomar asistencia</a><a href='/reporte-asistencia'>Reporte de asistencia</a>":"DIRECTOR".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/conducta'>Conducta</a><a href='/boleta'>Boletas y carnets</a><a href='/reporte-asistencia'>Reporte de asistencia</a><a href='/auditoria'>Auditoría</a>":"SECRETARIA".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/horarios'>Horarios</a><a href='/solicitudes'>Solicitudes</a><a href='/vinculaciones'>Vincular padres</a><a href='/boleta'>Boletas y carnets</a><a href='/reporte-asistencia'>Reporte de asistencia</a>":"ADMIN".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/horarios'>Horarios</a><a href='/conducta'>Conducta</a><a href='/usuarios'>Usuarios</a><a href='/solicitudes'>Solicitudes</a><a href='/cambiar-rol'>Cambiar rol</a><a href='/crear-profesor'>Crear profesor</a><a href='/crear-personal'>Crear personal</a><a href='/vinculaciones'>Vincular padres</a><a href='/asignaturas'>Asignaturas</a><a href='/curriculo'>Grados y currículo</a><a href='/secciones'>Secciones</a><a href='/periodos'>Períodos</a><a href='/calificaciones'>Calificaciones</a><a href='/reporte-asistencia'>Reporte de asistencia</a><a href='/auditoria'>Auditoría</a><a href='/historial-sesiones'>Historial</a>":"";if(role!=null&&!role.isEmpty())academicLink+="<a href='/herramientas'>Herramientas</a>";if("ADMIN".equals(role)||"DIRECTOR".equals(role))academicLink+="<a href='/planes'>Planes de servicio</a>";
+        String academicLink="ESTUDIANTE".equals(role)?"<a href='/aula'>Aula y tareas</a><a href='/anuncios'>Anuncios</a><a href='/horarios'>Mi horario</a><a href='/conducta'>Conducta</a><a href='/materias'>Mis materias</a><a href='/inscripciones'>Inscripciones</a><a href='/boleta'>Mi boleta</a><a href='/asistencia'>Mi asistencia</a>":"PADRE".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/mis-hijos'>Mis hijos</a><a href='/conducta'>Conducta</a><a href='/materias'>Materias de mis hijos</a><a href='/boleta'>Boleta de mis hijos</a><a href='/asistencia'>Asistencia de mis hijos</a>":"PROFESOR".equals(role)?"<a href='/aula'>Aula y tareas</a><a href='/anuncios'>Anuncios</a><a href='/horarios'>Mis horarios</a><a href='/conducta'>Conducta</a><a href='/calificaciones'>Calificaciones</a><a href='/asistencia-docente'>Tomar asistencia</a><a href='/reporte-asistencia'>Reporte de asistencia</a>":"DIRECTOR".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/conducta'>Conducta</a><a href='/boleta'>Boletas y carnets</a><a href='/reporte-asistencia'>Reporte de asistencia</a><a href='/auditoria'>Auditoría</a>":"SECRETARIA".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/horarios'>Horarios</a><a href='/solicitudes'>Solicitudes</a><a href='/vinculaciones'>Vincular padres</a><a href='/boleta'>Boletas y carnets</a><a href='/reporte-asistencia'>Reporte de asistencia</a>":"ADMIN".equals(role)?"<a href='/anuncios'>Anuncios</a><a href='/horarios'>Horarios</a><a href='/conducta'>Conducta</a><a href='/usuarios'>Usuarios</a><a href='/solicitudes'>Solicitudes</a><a href='/cambiar-rol'>Cambiar rol</a><a href='/crear-profesor'>Crear profesor</a><a href='/crear-personal'>Crear personal</a><a href='/vinculaciones'>Vincular padres</a><a href='/asignaturas'>Asignaturas</a><a href='/curriculo'>Grados y currículo</a><a href='/secciones'>Secciones</a><a href='/periodos'>Períodos</a><a href='/calificaciones'>Calificaciones</a><a href='/reporte-asistencia'>Reporte de asistencia</a><a href='/auditoria'>Auditoría</a><a href='/historial-sesiones'>Historial</a>":"";if(role!=null&&!role.isEmpty())academicLink+="<a href='/herramientas'>Herramientas</a>";if("ADMIN".equals(role)||"DIRECTOR".equals(role))academicLink+="<a href='/centros'>Centros educativos</a><a href='/planes'>Planes de servicio</a>";
         if("PROFESOR".equals(role)||"DIRECTOR".equals(role)||"SECRETARIA".equals(role))academicLink+="<a href='/carnet-personal'>Mi carnet</a>";
         if("ADMIN".equals(role)||"DIRECTOR".equals(role)||"SECRETARIA".equals(role))academicLink+="<a href='/personal-carnets'>Carnets del personal</a>";
         String nav = logged ? "<header class='topbar'><a class='brand' id='brand-toggle' href='/' aria-controls='ajustes-panel'><img class='brand-logo' src='/logo.svg' alt='' width='36' height='36'>"+AcercaDe.NOMBRE_CORTO+"</a><button class='menu-toggle' type='button' aria-controls='main-navigation' aria-expanded='false' aria-label='Abrir menú'>☰</button><nav class='top-nav' id='main-navigation' aria-label='Navegación principal'><a href='/'>Inicio</a><a href='/perfil'>Mi perfil</a>"+academicLink+"<a href='/reporte-inscripciones'>Reporte</a>"+stop+"</nav>"+ajustes+"<div class='account'><span>"+esc(name)+"</span><form method='post' action='/logout'>"
@@ -2735,6 +2740,43 @@ public final class WebApp {
             page(x,s,planesPage(s,"Plan actualizado."));
         }catch(IllegalArgumentException e){page(x,s,planesPage(s,e.getMessage()));}
         catch(SQLException e){page(x,s,planesPage(s,SuscripcionDAO.tablaFaltante(e)?"El plan aún no está activado: ejecuta sql/fase_planes_servicio.sql en la base de datos.":"No se pudo cambiar el plan."));}
+    }
+
+    private static final String CENTROS_FALTA="El catálogo aún no está activado: ejecuta sql/fase_centros_educativos.sql en la base de datos.";
+    private static String centrosPage(WebSession s,String aviso){
+        if(s.user==null)return shell("Centros educativos",errorPage("Inicia sesión para ver los centros."),false,"");
+        if(!com.unev.sige.model.CentroEducativo.puedeGestionar(s.user.getRol()))return shell("Centros educativos",errorPage("Solo administración o dirección gestionan los centros educativos."),true,s.user.getNombreCompleto());
+        java.util.List<com.unev.sige.model.ResumenCentro> centros=null;java.util.List<com.unev.sige.model.UsuarioCentro> personas=java.util.List.of();String mensaje=aviso;
+        try{CentroDAO dao=new CentroDAO();centros=dao.listarResumen();personas=dao.listarUsuarios(500);}
+        catch(SQLException e){mensaje=CentroDAO.tablaFaltante(e)?CENTROS_FALTA:"No se pudo consultar el catálogo. Inténtalo de nuevo.";}
+        return shell("Centros educativos",CentrosWeb.pagina(centros,personas,s.csrf,mensaje),true,s.user.getNombreCompleto());
+    }
+    private static void crearCentro(HttpExchange x,WebSession s,Map<String,String> form)throws IOException{
+        if(s.user==null||!com.unev.sige.model.CentroEducativo.puedeGestionar(s.user.getRol())){page(x,s,errorPage("Solo administración o dirección gestionan los centros educativos."));return;}
+        try{
+            com.unev.sige.model.CentroEducativo nuevo=com.unev.sige.model.CentroEducativo.nuevo(form.get("codigo"),form.get("nombre"),form.get("tipo"),form.get("provincia"),form.get("direccion"),form.get("telefono"));
+            new CentroDAO().crear(nuevo,s.user.getId());
+            page(x,s,centrosPage(s,"Centro «"+nuevo.nombre()+"» registrado."));
+        }catch(IllegalArgumentException e){page(x,s,centrosPage(s,e.getMessage()));}
+        catch(SQLException e){page(x,s,centrosPage(s,CentroDAO.tablaFaltante(e)?CENTROS_FALTA:"No se pudo guardar el centro."));}
+    }
+    private static void estadoCentro(HttpExchange x,WebSession s,Map<String,String> form)throws IOException{
+        if(s.user==null||!com.unev.sige.model.CentroEducativo.puedeGestionar(s.user.getRol())){page(x,s,errorPage("Solo administración o dirección gestionan los centros educativos."));return;}
+        try{
+            new CentroDAO().cambiarEstado(Integer.parseInt(form.getOrDefault("id","")),"1".equals(form.get("activo")),s.user.getId());
+            page(x,s,centrosPage(s,"Estado del centro actualizado."));
+        }catch(NumberFormatException e){page(x,s,centrosPage(s,"El centro seleccionado no es válido."));}
+        catch(IllegalArgumentException e){page(x,s,centrosPage(s,e.getMessage()));}
+        catch(SQLException e){page(x,s,centrosPage(s,CentroDAO.tablaFaltante(e)?CENTROS_FALTA:"No se pudo cambiar el estado del centro."));}
+    }
+    private static void asignarCentro(HttpExchange x,WebSession s,Map<String,String> form)throws IOException{
+        if(s.user==null||!com.unev.sige.model.CentroEducativo.puedeGestionar(s.user.getRol())){page(x,s,errorPage("Solo administración o dirección gestionan los centros educativos."));return;}
+        try{
+            new CentroDAO().asignar(Integer.parseInt(form.getOrDefault("usuario","")),Integer.parseInt(form.getOrDefault("centro","")),s.user.getId());
+            page(x,s,centrosPage(s,"Persona asignada al centro."));
+        }catch(NumberFormatException e){page(x,s,centrosPage(s,"Elige una persona y un centro válidos."));}
+        catch(IllegalArgumentException e){page(x,s,centrosPage(s,e.getMessage()));}
+        catch(SQLException e){page(x,s,centrosPage(s,CentroDAO.tablaFaltante(e)?CENTROS_FALTA:"No se pudo asignar la persona."));}
     }
 
     private static void deleteRegistro(HttpExchange x,WebSession s,Map<String,String> form)throws IOException{
