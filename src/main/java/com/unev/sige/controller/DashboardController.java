@@ -289,6 +289,9 @@ public class DashboardController {
         } else if (com.unev.sige.model.Permisos.tieneCarnetPersonal(usuario.getRol())) {
             agregarOpcion("Mi carnet", () -> mostrarPanelPropio(new CarnetPersonalPanel(usuario)));
         }
+        if (com.unev.sige.model.CentroEducativo.puedeGestionar(usuario.getRol())) {
+            agregarOpcion("Centros educativos", () -> mostrarPanelPropio(new CentrosPanel()));
+        }
         if (com.unev.sige.model.CatalogoPlanes.puedeVer(usuario.getRol())) {
             agregarOpcion("Planes de servicio", () -> mostrarPanelPropio(new PlanesPanel(usuario.getRol())));
         }

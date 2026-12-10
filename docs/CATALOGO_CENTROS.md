@@ -1,7 +1,7 @@
 # Catálogo de centros educativos
 
 ## Qué hace
-Registra escuelas, liceos y politécnicos y asigna a cada persona a un centro. Pantalla web: **Centros educativos** (`/centros`), solo ADMIN y DIRECTOR.
+Registra escuelas, liceos y politécnicos y asigna a cada persona a un centro. Pantalla web: **Centros educativos** (`/centros`) y la misma opción en el menú del ejecutable de escritorio (desde la v1.8.1), solo ADMIN y DIRECTOR.
 
 ## Datos
 | Tabla | Contenido |

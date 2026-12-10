@@ -161,3 +161,4 @@ TiDB no es MySQL al 100 %.
 | v1.7.2 | 2026-12-04 | Corregido el desplegable «Modo de visión» del menú plegable (login y móvil), que se abría fuera de la pantalla y tapaba el formulario. |
 | v1.7.3 | 2026-12-04 | Corregido el panel del rol padre/tutor, que fallaba por una consulta SQL con las cláusulas pegadas; prueba para todos los roles. |
 | v1.8.0 | 2026-12-09 | Catálogo de centros educativos (escuelas, liceos y politécnicos) con «Centro principal» por defecto, asignación de personas y auditoría; solo ADMIN y DIRECTOR (ver `docs/CATALOGO_CENTROS.md`). |
+| v1.8.1 | 2026-12-10 | El catálogo de centros educativos también está en el ejecutable de escritorio (menú «Centros educativos» para administración y dirección). |
