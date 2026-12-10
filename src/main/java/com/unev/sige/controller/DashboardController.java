@@ -117,6 +117,7 @@ public class DashboardController {
             espera.setOnFinished(e -> CitaEmergente.mostrar(btnCita.getScene() == null ? null : btnCita.getScene().getWindow(), true));
             espera.play();
         }
+        ActualizacionDialogo.buscarAlIniciar(layoutRoot);
         menuCompacto.setPromptText("Abrir menú");
         menuCompacto.setMaxWidth(Double.MAX_VALUE);
         menuCompacto.getStyleClass().add("mobile-menu");
