@@ -28,6 +28,11 @@ El aviso nunca incluye la contraseña y solo se envía a correos personales de G
 2. **SMTP** (para uso local): `SIGE_SMTP_HOST`, `SIGE_SMTP_PORT`, `SIGE_SMTP_USER`, `SIGE_SMTP_PASSWORD` y `SIGE_SMTP_FROM`. Con Gmail se necesita una contraseña de aplicación.
 3. **Manual, sin configurar nada:** si no hay método automático o falla, aparece el botón «Enviar aviso desde mi correo», que abre tu programa de correo con el mensaje listo (en el ejecutable, si no se puede abrir, lo copia al portapapeles).
 
+## Centros educativos y aviso de actualización
+
+- **Catálogo de centros (v1.8.0 y v1.8.1):** administración y dirección registran escuelas, liceos y politécnicos y asignan a cada persona a un centro, en la web (`/centros`) y en el ejecutable. Las cuentas existentes quedan en el «Centro principal». Todavía no se filtran las consultas por centro. Ver `docs/CATALOGO_CENTROS.md`.
+- **Aviso de actualización (v1.9.0):** el ejecutable detecta en GitHub una versión más nueva y ofrece descargarla; no instala por su cuenta. Se desactiva con `SIGE_ACTUALIZACIONES=false`. Ver `docs/ACTUALIZACIONES.md`.
+
 ## Acerca de SIGE
 
 El icono de interrogación (❓) de la barra superior abre la información del proyecto: versión, qué incluye, roles, seguridad, tecnologías y créditos. En la web lleva a `/acerca` (disponible también antes de iniciar sesión) y en el ejecutable abre una ventana. El texto está en `AcercaDe.java`; al publicar una versión nueva, actualiza allí la constante `VERSION`.
@@ -116,6 +121,8 @@ Licencias de las dependencias, recursos propios, uso de IA y la verificación de
 ## Documentación
 
 - [Manual de usuario](docs/MANUAL_USUARIO.md)
+- [Catálogo de centros educativos](docs/CATALOGO_CENTROS.md)
+- [Aviso de actualización del ejecutable](docs/ACTUALIZACIONES.md)
 - [Diagrama entidad-relación](docs/DIAGRAMA_ER.md)
 - [Casos de prueba de la Fase D](docs/PRUEBAS_FASE_D.md)
 - [Antes y después](docs/ANTES_DESPUES.md)

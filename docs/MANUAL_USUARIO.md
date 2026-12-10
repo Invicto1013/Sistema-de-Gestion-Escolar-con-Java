@@ -22,12 +22,15 @@ Después de varios intentos fallidos la cuenta se bloquea un tiempo. Si olvidast
 | Crear, cerrar o reabrir un período | Períodos |
 | Corregir una nota de un período cerrado | Calificaciones (con motivo obligatorio) |
 | Consultar quién hizo qué, filtrar y descargar | Auditoría |
+| Registrar una escuela, liceo o politécnico y asignarle personas | Centros educativos (administración y dirección; web y escritorio) |
 
 **Cerrar un período.** En Períodos, pulsa *Cerrar período*, revisa la vista previa (cuántos aprueban, reprueban o quedan incompletos), marca la confirmación y confirma. Se guarda el historial académico de cada estudiante y las notas y matrículas del período quedan bloqueadas.
 
 **Reabrir un período.** Escribe un motivo (mínimo 10 caracteres), marca *Confirmar* y pulsa *Reabrir*. Queda en la auditoría.
 
 **Corrección excepcional de una nota.** Solo en la versión web, en Calificaciones, sobre un período cerrado: cambia las notas, escribe el motivo (10 a 300 caracteres) y guarda. Se registra la nota anterior, la nueva, quién la cambió y por qué.
+
+**Centros educativos.** En el menú *Centros educativos* (administración y dirección) ves los centros con la cantidad de personas por grupo (personal, docentes, estudiantes y padres). Para añadir uno escribe un código (ej. `LIC-001`), el nombre y elige el tipo (escuela, liceo o politécnico); provincia, dirección y teléfono son opcionales. Para asignar a alguien, elige la persona y el centro y pulsa *Asignar*. Un centro se puede desactivar, pero no borrar, y el *Centro principal* no se desactiva: allí están las cuentas existentes y las que no tengan otro centro. Todo cambio queda en la auditoría. Por ahora el catálogo organiza y asigna; las notas, la asistencia y las boletas todavía no se separan por centro (ver `docs/CATALOGO_CENTROS.md`).
 
 **Auditoría.** Filtra por texto, acción, resultado y fechas. En la web, *Exportar resultados CSV* descarga un archivo que abre directamente en Excel. En el escritorio, la tabla permite buscar y exportar a PDF.
 
@@ -64,4 +67,5 @@ En Secciones, Asignaturas, Períodos, Auditoría e Historial de sesiones:
 **No puedo guardar una nota.** El período puede estar cerrado; pide al administrador una corrección.
 **No puedo matricular.** Debe existir un período abierto y la sección debe tener cupo.
 **La hora de la auditoría no coincide.** Se muestra en hora de República Dominicana (-04:00).
+**El ejecutable avisa de una versión nueva.** Al abrir, SIGE consulta GitHub y, si hay una versión más nueva, ofrece *Descargar*, *Ver novedades*, *Omitir esta versión* o *Más tarde*. Descarga el paquete, extráelo y ábrelo: tu configuración y tus datos se conservan. No instala nada solo. Se desactiva con `SIGE_ACTUALIZACIONES=false` (ver `docs/ACTUALIZACIONES.md`).
 **El Aula tarda en abrir.** El servicio gratuito se duerme tras 15 minutos sin uso; espera unos segundos y reintenta.
