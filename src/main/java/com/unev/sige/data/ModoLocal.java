@@ -64,16 +64,30 @@ public final class ModoLocal {
         } catch (IOException e) {
             throw new SQLException("Falta el script de la base local: " + e.getMessage(), e);
         }
+        // El volcado de MySQL va en orden alfabético y sus claves foráneas apuntan hacia delante (MySQL las
+        // desactivaba al importar). Aquí se reintentan las que fallan hasta que no haya más progreso.
+        List<String> pendientes = new ArrayList<>(AdaptadorSqlLocal.adaptarScript(script));
+        List<String> ultimoError = new ArrayList<>();
         try (Statement st = c.createStatement()) {
-            for (String sentencia : AdaptadorSqlLocal.adaptarScript(script)) {
-                try {
-                    st.execute(sentencia);
-                } catch (SQLException e) {
-                    String resumen = sentencia.length() > 80 ? sentencia.substring(0, 80) + "…" : sentencia;
-                    errores.add(resumen.replaceAll("\\s+", " ") + " -> " + e.getMessage().replaceAll("\\s+", " "));
+            boolean avance = true;
+            while (!pendientes.isEmpty() && avance) {
+                avance = false;
+                List<String> fallidas = new ArrayList<>();
+                ultimoError.clear();
+                for (String sentencia : pendientes) {
+                    try {
+                        st.execute(sentencia);
+                        avance = true;
+                    } catch (SQLException e) {
+                        fallidas.add(sentencia);
+                        String resumen = sentencia.length() > 80 ? sentencia.substring(0, 80) + "…" : sentencia;
+                        ultimoError.add(resumen.replaceAll("\\s+", " ") + " -> " + e.getMessage().replaceAll("\\s+", " "));
+                    }
                 }
+                pendientes = fallidas;
             }
         }
+        errores.addAll(ultimoError);
         if (!errores.isEmpty()) {
             LOG.log(Level.WARNING, "Base local: {0} sentencias con error", errores.size());
         }

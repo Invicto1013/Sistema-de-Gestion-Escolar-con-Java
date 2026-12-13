@@ -19,6 +19,15 @@ class AdaptadorSqlLocalTest {
     }
 
     @Test
+    void conviertePreparadasEnElAlterDirecto() {
+        String set = "SET @ddl = IF(@e=0,\n 'ALTER TABLE secciones ADD COLUMN id_grado INT NULL', 'SELECT 1')";
+        assertEquals("ALTER TABLE secciones ADD COLUMN id_grado INT NULL", AdaptadorSqlLocal.adaptar(set).orElseThrow());
+        assertTrue(AdaptadorSqlLocal.adaptar("PREPARE s FROM @ddl").isEmpty());
+        assertTrue(AdaptadorSqlLocal.adaptar("EXECUTE s").isEmpty());
+        assertTrue(AdaptadorSqlLocal.adaptar("DEALLOCATE PREPARE s").isEmpty());
+    }
+
+    @Test
     void noTocaLosDatos() {
         String ins = "INSERT INTO t VALUES (1,'ENGINE=InnoDB UNSIGNED')";
         assertEquals(ins, AdaptadorSqlLocal.adaptar(ins).orElseThrow());

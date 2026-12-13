@@ -20,6 +20,11 @@ public final class AdaptadorSqlLocal {
     private static final Pattern SIN_SIGNO = Pattern.compile("(?i)\\s+UNSIGNED\\b");
     private static final Pattern COMENTARIO_COLUMNA = Pattern.compile("(?i)\\s+COMMENT\\s+'[^']*'");
 
+    /** Patrón de los scripts: SET @ddl = IF(@existe=0, 'ALTER TABLE ...', 'SELECT 1'). En una base nueva siempre aplica. */
+    private static final Pattern DDL_CONDICIONAL = Pattern.compile(
+            "(?is)^\\s*SET\\s+@\\w+\\s*=\\s*IF\\(.*?,\\s*'(ALTER\\s+TABLE[^']*)'\\s*,\\s*'SELECT 1'\\s*\\)\\s*$");
+    private static final Pattern PREPARADAS = Pattern.compile("(?is)^\\s*(PREPARE|EXECUTE|DEALLOCATE)\\b.*");
+
     private AdaptadorSqlLocal() { }
 
     /** Sentencia lista para H2, o vacío si debe omitirse. */
@@ -27,7 +32,11 @@ public final class AdaptadorSqlLocal {
         if (sentencia == null || sentencia.isBlank()) {
             return Optional.empty();
         }
-        if (SESION.matcher(sentencia).matches() || LLAVES.matcher(sentencia).matches()) {
+        var condicional = DDL_CONDICIONAL.matcher(sentencia);
+        if (condicional.matches()) {
+            return Optional.of(condicional.group(1).strip());
+        }
+        if (PREPARADAS.matcher(sentencia).matches() || SESION.matcher(sentencia).matches() || LLAVES.matcher(sentencia).matches()) {
             return Optional.empty();
         }
         String s = sentencia;
