@@ -1,6 +1,7 @@
 package com.unev.sige.controller;
 
 import com.unev.sige.data.ConexionBD;
+import com.unev.sige.data.ModoLocal;
 import com.unev.sige.data.ConfiguracionUsuario;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
@@ -58,12 +59,13 @@ public final class ConfiguracionInicialDialog {
         estado.setWrapText(true);
         estado.setMaxWidth(560);
         Button importar = new Button("Importar config.properties…");
+        Button sinInternet = new Button("Trabajar sin internet (base local)");
         Label nota = new Label("Los datos se guardan solo en este equipo (" + ConfiguracionUsuario.carpeta()
                 + "). El programa no los incluye ni los sube a ningún sitio.");
         nota.setWrapText(true);
         nota.setMaxWidth(560);
 
-        VBox contenido = new VBox(10, nota, form, new HBox(8, importar), estado);
+        VBox contenido = new VBox(10, nota, form, new HBox(8, importar, sinInternet), estado);
         contenido.setPadding(new Insets(10));
         dialogo.getDialogPane().setContent(contenido);
 
@@ -104,6 +106,17 @@ public final class ConfiguracionInicialDialog {
                 estado.setText("No se importó: " + ex.getMessage());
             } catch (IOException ex) {
                 estado.setText("No se pudo leer o guardar el archivo.");
+            }
+        });
+
+        sinInternet.setOnAction(e -> {
+            try {
+                ConfiguracionUsuario.guardar(Map.of(ModoLocal.CLAVE_MODO, ModoLocal.VALOR_LOCAL));
+                ConexionBD.recargar();
+                estado.setText("Creando la base local en este equipo…");
+                comprobar(estado, botonGuardar, dialogo);
+            } catch (IOException ex) {
+                estado.setText("No se pudo guardar la configuración en este equipo.");
             }
         });
 

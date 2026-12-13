@@ -1,0 +1,52 @@
+package com.unev.sige.data;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * Traduce las sentencias de {@code sige_completo.sql} (MySQL 8) a lo que entiende la base local H2 en modo MySQL:
+ * quita opciones propias del motor (ENGINE, CHARSET, COLLATE, UNSIGNED) y las sentencias de sesión (SET, USE, LOCK).
+ * No toca los datos. Es una clase pura: se prueba sin base de datos.
+ */
+public final class AdaptadorSqlLocal {
+
+    private static final Pattern SESION = Pattern.compile("(?is)^\\s*(SET|USE|LOCK|UNLOCK|DELIMITER)\\b.*");
+    private static final Pattern LLAVES = Pattern.compile("(?is)^\\s*ALTER\\s+TABLE\\s+\\S+\\s+(DISABLE|ENABLE)\\s+KEYS\\s*$");
+    private static final Pattern MOTOR = Pattern.compile("(?is)\\)\\s*ENGINE\\s*=.*$");
+    private static final Pattern JUEGO = Pattern.compile("(?i)\\s+(CHARACTER\\s+SET|CHARSET)\\s*=?\\s*\\w+");
+    private static final Pattern COLACION = Pattern.compile("(?i)\\s+COLLATE\\s*=?\\s*\\w+");
+    private static final Pattern SIN_SIGNO = Pattern.compile("(?i)\\s+UNSIGNED\\b");
+    private static final Pattern COMENTARIO_COLUMNA = Pattern.compile("(?i)\\s+COMMENT\\s+'[^']*'");
+
+    private AdaptadorSqlLocal() { }
+
+    /** Sentencia lista para H2, o vacío si debe omitirse. */
+    public static Optional<String> adaptar(String sentencia) {
+        if (sentencia == null || sentencia.isBlank()) {
+            return Optional.empty();
+        }
+        if (SESION.matcher(sentencia).matches() || LLAVES.matcher(sentencia).matches()) {
+            return Optional.empty();
+        }
+        String s = sentencia;
+        if (s.stripLeading().regionMatches(true, 0, "CREATE", 0, 6)) {
+            s = MOTOR.matcher(s).replaceFirst(")");
+            s = JUEGO.matcher(s).replaceAll("");
+            s = COLACION.matcher(s).replaceAll("");
+            s = SIN_SIGNO.matcher(s).replaceAll("");
+            s = COMENTARIO_COLUMNA.matcher(s).replaceAll("");
+        }
+        return Optional.of(s.strip());
+    }
+
+    /** Divide el script completo y adapta cada sentencia. */
+    public static List<String> adaptarScript(String script) {
+        List<String> salida = new ArrayList<>();
+        for (String s : ScriptSql.dividir(script)) {
+            adaptar(s).ifPresent(salida::add);
+        }
+        return salida;
+    }
+}

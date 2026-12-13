@@ -1,0 +1,34 @@
+package com.unev.sige.data;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class AdaptadorSqlLocalTest {
+
+    @Test
+    void quitaOpcionesDeMotorYSesion() {
+        assertTrue(AdaptadorSqlLocal.adaptar("SET NAMES utf8mb4").isEmpty());
+        assertTrue(AdaptadorSqlLocal.adaptar("USE sige_db").isEmpty());
+        assertTrue(AdaptadorSqlLocal.adaptar("LOCK TABLES x WRITE").isEmpty());
+        assertTrue(AdaptadorSqlLocal.adaptar("ALTER TABLE x DISABLE KEYS").isEmpty());
+        String r = AdaptadorSqlLocal.adaptar("CREATE TABLE t (id INT UNSIGNED NOT NULL AUTO_INCREMENT, PRIMARY KEY (id)) "
+                + "ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci").orElseThrow();
+        assertEquals("CREATE TABLE t (id INT NOT NULL AUTO_INCREMENT, PRIMARY KEY (id))", r);
+    }
+
+    @Test
+    void noTocaLosDatos() {
+        String ins = "INSERT INTO t VALUES (1,'ENGINE=InnoDB UNSIGNED')";
+        assertEquals(ins, AdaptadorSqlLocal.adaptar(ins).orElseThrow());
+    }
+
+    @Test
+    void elEsquemaCompletoSeAdaptaSinSentenciasDeSesion() throws Exception {
+        List<String> l = AdaptadorSqlLocal.adaptarScript(MigracionesBD.leerScript(ModoLocal.SCRIPT));
+        assertTrue(l.size() > 30);
+        assertTrue(l.stream().noneMatch(s -> s.toUpperCase().contains("ENGINE=")));
+        assertTrue(l.stream().noneMatch(s -> s.regionMatches(true, 0, "SET ", 0, 4)));
+    }
+}
