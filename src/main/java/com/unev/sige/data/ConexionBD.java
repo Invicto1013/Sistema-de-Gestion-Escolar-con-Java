@@ -162,6 +162,9 @@ public final class ConexionBD {
     }
 
     private static HikariDataSource crearPool() throws SQLException {
+        if (modoLocal()) {
+            return crearPoolLocal();
+        }
         String url = valor("SIGE_DB_URL", "db.url");
         String usuario = valor("SIGE_DB_USER", "db.user");
         String clave = valor("SIGE_DB_PASSWORD", "db.password");
@@ -199,6 +202,38 @@ public final class ConexionBD {
         cfg.addDataSourceProperty("prepStmtCacheSize", "100");
         cfg.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
         return new HikariDataSource(cfg);
+    }
+
+    /** true si el equipo trabaja sin internet con la base local (db.mode=local o SIGE_MODO=local). */
+    public static boolean modoLocal() {
+        return ModoLocal.esLocal(valor("SIGE_MODO", ModoLocal.CLAVE_MODO));
+    }
+
+    private static HikariDataSource crearPoolLocal() throws SQLException {
+        try {
+            ModoLocal.prepararCarpeta();
+        } catch (java.io.IOException e) {
+            throw new SQLException("No se pudo crear la carpeta de la base local: " + e.getMessage(), e);
+        }
+        HikariConfig cfg = new HikariConfig();
+        cfg.setPoolName("SIGE-Pool-Local");
+        cfg.setJdbcUrl(ModoLocal.url());
+        cfg.setUsername("sa");
+        cfg.setPassword("");
+        cfg.setMaximumPoolSize(5);
+        cfg.setMinimumIdle(1);
+        cfg.setConnectionTimeout(10_000);
+        HikariDataSource ds = new HikariDataSource(cfg);
+        try (Connection c = ds.getConnection()) {
+            List<String> errores = ModoLocal.inicializar(c);
+            if (!errores.isEmpty()) {
+                System.err.println("Base local: " + errores.size() + " sentencia(s) del esquema fallaron; primera: " + errores.get(0));
+            }
+        } catch (SQLException | RuntimeException e) {
+            ds.close();
+            throw e;
+        }
+        return ds;
     }
 
     private static HikariDataSource pool() throws SQLException {
@@ -259,6 +294,9 @@ public final class ConexionBD {
 
     /** true si hay direccion y usuario de base de datos (por variable de entorno o archivo). No abre conexion. */
     public static boolean estaConfigurada() {
+        if (modoLocal()) {
+            return true;
+        }
         String url = valor("SIGE_DB_URL", "db.url");
         String usuario = valor("SIGE_DB_USER", "db.user");
         return url != null && !url.isEmpty() && usuario != null && !usuario.isEmpty();

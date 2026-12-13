@@ -47,8 +47,8 @@ class CatalogoPlanesTest {
 
     @Test
     void losPreciosEstanEnDolares() {
-        assertEquals(20, CatalogoPlanes.buscar("ESENCIAL").orElseThrow().precioMensual());
-        assertEquals(50, CatalogoPlanes.buscar("ESTANDAR").orElseThrow().precioMensual());
+        assertEquals(30, CatalogoPlanes.buscar("ESENCIAL").orElseThrow().precioMensual());
+        assertEquals(70, CatalogoPlanes.buscar("ESTANDAR").orElseThrow().precioMensual());
         assertEquals(100, CatalogoPlanes.buscar("INSTITUCIONAL").orElseThrow().precioMensual());
     }
 }

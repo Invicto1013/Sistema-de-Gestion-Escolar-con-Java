@@ -9,11 +9,11 @@ public final class CatalogoPlanes {
     public static final String PLAN_INICIAL = "ESTANDAR";
 
     private static final List<PlanServicio> PLANES = List.of(
-            new PlanServicio("ESENCIAL", "Esencial", "🌱", "#0f766e", 20, 150,
+            new PlanServicio("ESENCIAL", "Esencial", "🌱", "#0f766e", 30, 150,
                     List.of("Hasta 150 usuarios activos", "Matrícula, notas y asistencia", "Boletas y carnets",
                             "Herramientas escolares", "Soporte por correo"),
                     "Para centros pequeños que empiezan a digitalizarse."),
-            new PlanServicio("ESTANDAR", "Estándar", "🚀", "#2563eb", 50, 600,
+            new PlanServicio("ESTANDAR", "Estándar", "🚀", "#2563eb", 70, 600,
                     List.of("Hasta 600 usuarios activos", "Todo lo de Esencial", "Aula virtual y tareas",
                             "Reportes y auditoría", "Registros en PDF", "Soporte prioritario"),
                     "El equilibrio para la mayoría de los colegios."),
