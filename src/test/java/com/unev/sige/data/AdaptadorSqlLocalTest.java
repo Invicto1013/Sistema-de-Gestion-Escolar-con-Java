@@ -28,6 +28,16 @@ class AdaptadorSqlLocalTest {
     }
 
     @Test
+    void prefijaLosIndicesConLaTabla() {
+        String r = AdaptadorSqlLocal.adaptar("CREATE TABLE padres (id INT, PRIMARY KEY (id), KEY `id_usuario` (id), "
+                + "UNIQUE KEY uk_x (id), CONSTRAINT c FOREIGN KEY (id) REFERENCES u (id))").orElseThrow();
+        assertTrue(r.contains("KEY `padres_id_usuario` (id)"));
+        assertTrue(r.contains("UNIQUE KEY `padres_uk_x` (id)"));
+        assertTrue(r.contains("PRIMARY KEY (id)"));
+        assertTrue(r.contains("FOREIGN KEY (id)"));
+    }
+
+    @Test
     void noTocaLosDatos() {
         String ins = "INSERT INTO t VALUES (1,'ENGINE=InnoDB UNSIGNED')";
         assertEquals(ins, AdaptadorSqlLocal.adaptar(ins).orElseThrow());

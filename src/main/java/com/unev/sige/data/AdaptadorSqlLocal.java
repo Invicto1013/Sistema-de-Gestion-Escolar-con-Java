@@ -25,6 +25,10 @@ public final class AdaptadorSqlLocal {
             "(?is)^\\s*SET\\s+@\\w+\\s*=\\s*IF\\(.*?,\\s*'(ALTER\\s+TABLE[^']*)'\\s*,\\s*'SELECT 1'\\s*\\)\\s*$");
     private static final Pattern PREPARADAS = Pattern.compile("(?is)^\\s*(PREPARE|EXECUTE|DEALLOCATE)\\b.*");
 
+    private static final Pattern TABLA = Pattern.compile("(?is)^\\s*CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?`?(\\w+)`?");
+    private static final Pattern INDICE = Pattern.compile(
+            "(?i)(?<!FOREIGN )(?<!PRIMARY )\\b((?:UNIQUE\\s+)?(?:KEY|INDEX))\\s+`?(\\w+)`?\\s*\\(");
+
     private AdaptadorSqlLocal() { }
 
     /** Sentencia lista para H2, o vacío si debe omitirse. */
@@ -46,6 +50,12 @@ public final class AdaptadorSqlLocal {
             s = COLACION.matcher(s).replaceAll("");
             s = SIN_SIGNO.matcher(s).replaceAll("");
             s = COMENTARIO_COLUMNA.matcher(s).replaceAll("");
+            // En H2 los nombres de índice son únicos por esquema (en MySQL, por tabla): se les antepone la tabla.
+            var t = TABLA.matcher(s);
+            if (t.find()) {
+                s = INDICE.matcher(s).replaceAll(m -> java.util.regex.Matcher.quoteReplacement(
+                        m.group(1) + " `" + t.group(1) + "_" + m.group(2) + "` ("));
+            }
         }
         return Optional.of(s.strip());
     }
