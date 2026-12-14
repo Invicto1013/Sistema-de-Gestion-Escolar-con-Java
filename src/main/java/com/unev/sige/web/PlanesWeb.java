@@ -27,8 +27,12 @@ final class PlanesWeb {
     }
 
     /** Estado de los pagos en línea para mostrar: si están activos, el modo, hasta cuándo está pagado y el historial. */
-    record PagosVista(boolean activo, boolean enVivo, String hasta, List<PagoRegistro> recientes) {
-        static final PagosVista NINGUNO = new PagosVista(false, false, null, List.of());
+    record PagosVista(boolean activo, boolean enVivo, String hasta, List<PagoRegistro> recientes, String alerta) {
+        PagosVista(boolean activo, boolean enVivo, String hasta, List<PagoRegistro> recientes) {
+            this(activo, enVivo, hasta, recientes, null);
+        }
+
+        static final PagosVista NINGUNO = new PagosVista(false, false, null, List.of(), null);
     }
 
     static String pagina(Rol rol, SuscripcionCentro actual, int usuarios, String csrf, String aviso, PagosVista pagos) {
@@ -39,6 +43,9 @@ final class PlanesWeb {
                 .append("<p>Elige el plan ideal para el tamaño de tu centro. Los límites son informativos: ")
                 .append("no bloquean a nadie, avisan cuándo conviene subir de plan.</p></section>");
         if (aviso != null && !aviso.isEmpty()) b.append("<section class='card plan-aviso' role='status'>").append(HerramientasWeb.esc(aviso)).append("</section>");
+        if (pagos.alerta() != null && !pagos.alerta().isEmpty()) {
+            b.append("<section class='card plan-aviso' role='alert'>").append(HerramientasWeb.esc(pagos.alerta())).append("</section>");
+        }
         if (pagos.activo() && !pagos.enVivo()) {
             b.append("<section class='card plan-aviso' role='status'>Pagos en modo de <strong>prueba</strong> (sandbox de PayPal): no se cobra dinero real.</section>");
         }

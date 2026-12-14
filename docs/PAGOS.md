@@ -22,7 +22,7 @@ Si el monto no coincide, el pago queda `FALLIDO` y el plan no cambia. Cancelar e
 Sin esas variables, `/planes` se comporta como antes (cambio manual de plan por la administración).
 
 ## Límites
-- Pago único por período: **no es una suscripción recurrente**; al vencer hay que renovar a mano. El sistema muestra «Pagado hasta» pero todavía no bloquea ni avisa al vencer.
+- Pago único por período: **no es una suscripción recurrente**; al vencer hay que renovar a mano. El sistema muestra «Pagado hasta» y avisa (inicio y Planes, para administración y dirección) cuando faltan 7 días o menos y cuando ya venció; nunca bloquea el uso.
 - Solo web; el escritorio no cobra.
 - Sin facturación fiscal (NCF/ITBIS) ni reembolsos desde el sistema: se hacen en PayPal.
 - Probado con pruebas automáticas del cálculo, la lectura de respuestas de PayPal y el cierre del pago en base de datos; **la conexión real con PayPal no se ha probado** hasta usar claves sandbox.
