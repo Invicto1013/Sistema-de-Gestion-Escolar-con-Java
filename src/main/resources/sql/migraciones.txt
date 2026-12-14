@@ -13,3 +13,4 @@ fase_aula_archivos.sql
 fase_herramientas_escolares.sql
 fase_planes_servicio.sql
 fase_centros_educativos.sql
+fase_pagos.sql

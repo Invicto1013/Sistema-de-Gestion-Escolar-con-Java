@@ -39,12 +39,22 @@ public class SuscripcionDAO {
     /** Registra el cambio de plan. Lanza IllegalArgumentException si el código no existe. */
     public void cambiar(String codigoPlan, int idUsuario) throws SQLException {
         String codigo = CatalogoPlanes.buscar(codigoPlan).orElseThrow(() -> new IllegalArgumentException("Plan no válido.")).codigo();
-        try (Connection c = ConexionBD.obtener();
-             PreparedStatement ps = c.prepareStatement("INSERT INTO suscripcion_centro (codigo_plan, cambiado_por) VALUES (?, ?)")) {
+        try (Connection c = ConexionBD.obtener()) {
+            cambiarEn(c, codigo, idUsuario);
+        }
+        CACHE.vaciar();
+    }
+
+    /** Inserta el cambio dentro de la transacción de quien llama (no hace commit ni vacía la caché). */
+    static void cambiarEn(Connection c, String codigo, int idUsuario) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("INSERT INTO suscripcion_centro (codigo_plan, cambiado_por) VALUES (?, ?)")) {
             ps.setString(1, codigo);
             ps.setInt(2, idUsuario);
             ps.executeUpdate();
         }
+    }
+
+    static void olvidarCache() {
         CACHE.vaciar();
     }
 

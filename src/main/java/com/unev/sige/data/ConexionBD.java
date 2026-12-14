@@ -162,6 +162,7 @@ public final class ConexionBD {
     }
 
     private static HikariDataSource crearPool() throws SQLException {
+        com.unev.sige.model.ZonaVisual.sinConversion(modoLocal());
         if (modoLocal()) {
             return crearPoolLocal();
         }
@@ -314,6 +315,7 @@ public final class ConexionBD {
 
     /** Cierra el pool y libera sus conexiones. Se invoca solo al terminar la aplicacion. */
     public static synchronized void cerrar() {
+        com.unev.sige.model.ZonaVisual.sinConversion(false);
         if (pool != null && !pool.isClosed()) {
             pool.close();
         }

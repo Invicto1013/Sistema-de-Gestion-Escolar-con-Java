@@ -28,6 +28,10 @@ El aviso nunca incluye la contraseña y solo se envía a correos personales de G
 2. **SMTP** (para uso local): `SIGE_SMTP_HOST`, `SIGE_SMTP_PORT`, `SIGE_SMTP_USER`, `SIGE_SMTP_PASSWORD` y `SIGE_SMTP_FROM`. Con Gmail se necesita una contraseña de aplicación.
 3. **Manual, sin configurar nada:** si no hay método automático o falla, aparece el botón «Enviar aviso desde mi correo», que abre tu programa de correo con el mensaje listo (en el ejecutable, si no se puede abrir, lo copia al portapapeles).
 
+## Pagos del plan
+
+Pago opcional con PayPal desde `/planes` (modo de prueba por defecto). Ver `docs/PAGOS.md`.
+
 ## Modo sin internet
 
 El ejecutable puede trabajar con una base local en el equipo (botón «Trabajar sin internet» del asistente inicial o `db.mode=local`). En esta fase no sincroniza con la nube. Ver `docs/MODO_SIN_INTERNET.md`.
