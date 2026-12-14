@@ -293,6 +293,9 @@ public class DashboardController {
         if (com.unev.sige.model.CentroEducativo.puedeGestionar(usuario.getRol())) {
             agregarOpcion("Centros educativos", () -> mostrarPanelPropio(new CentrosPanel()));
         }
+        if (com.unev.sige.data.ConexionBD.modoLocal() && com.unev.sige.model.CentroEducativo.puedeGestionar(usuario.getRol())) {
+            agregarOpcion("Sincronización", () -> mostrarPanelPropio(new SincronizacionPanel()));
+        }
         if (com.unev.sige.model.CatalogoPlanes.puedeVer(usuario.getRol())) {
             agregarOpcion("Planes de servicio", () -> mostrarPanelPropio(new PlanesPanel(usuario.getRol())));
         }

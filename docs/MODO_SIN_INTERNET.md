@@ -13,14 +13,27 @@ La primera vez se crean las tablas a partir de `sql/sige_completo.sql` (empaquet
 ## Dónde quedan los datos
 `%APPDATA%\SIGE\local\` en Windows; `~/.config/sige/local/` en otros sistemas. Para respaldar, copia esa carpeta con el programa cerrado.
 
-## Límites (fase 1)
-- No sincroniza con la nube: cada equipo en modo local tiene sus propios datos.
+## Sincronización (fase 2)
+Opción **«Sincronización»** del menú (solo en modo local; administración y dirección):
+1. **Descargar datos de la nube** (con internet): copia todas las tablas (menos sesiones, bitácoras, auditoría y pagos) a la base local y guarda una «base» con la huella de asistencias y notas.
+2. Trabaja sin conexión.
+3. **Enviar cambios a la nube** (con internet): compara cada asistencia/nota local con la base y con la nube.
+   - Nueva o cambiada solo en el equipo → se envía (las notas con estado de la materia y promedio recalculado, y auditoría).
+   - Cambiada en ambos lados → **conflicto**: no se toca y se lista.
+   - Nota de un período cerrado en la nube → se omite y se lista.
+   - Los borrados no se envían.
+Descargar no pisa cambios sin enviar (avisa). La dirección, usuario y contraseña de la nube se guardan en `config.properties` de ese equipo.
+
+## Límites
+- Solo asistencias y notas se **envían**; el resto (usuarios, matrículas, horarios…) se mantiene al día **bajando** datos. Lo que se cree localmente en otras tablas no sube.
+- Descargar copia también las cuentas de usuario (con contraseñas cifradas) al equipo: úsalo solo en equipos de confianza.
+- Las pruebas usan dos bases H2 (una hace de nube); **la conexión real a MySQL/TiDB desde el ejecutable no se ha probado**.
 - La base local no tiene contraseña propia; protege el equipo y la carpeta.
-- Las cuentas de demostración se crean igual que en el script: cambia sus contraseñas.
+- Las cuentas de demostración vienen del script: cambia sus contraseñas.
 - La versión web sigue usando la nube.
 
 ## Cómo se verifica
-`AdaptadorSqlLocalTest` y `ModoLocalTest` crean el esquema completo en H2 y ejecutan DAOs reales. El adaptador quita opciones propias de MySQL, reintenta las tablas por orden de claves foráneas y prefija los nombres de índice con la tabla.
+`AdaptadorSqlLocalTest` y `ModoLocalTest` crean el esquema completo en H2 y ejecutan DAOs reales. `SincronizadorTest` usa dos bases H2 (una hace de nube) para descargar, enviar, conflictos y período cerrado.
 
 ## Siguiente fase
-Cola de cambios pendientes y sincronización al reconectar (asistencia y notas primero), y después resolución de conflictos.
+Resolución guiada de conflictos, más tablas enviables (conducta, aula) y sincronización automática al detectar internet.
