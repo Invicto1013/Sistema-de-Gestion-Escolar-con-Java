@@ -79,4 +79,11 @@ class PlanesWebTest {
         assertFalse(h.contains("/planes-pagar"));
         assertFalse(h.contains("modo de <strong>prueba</strong>"));
     }
+
+    @Test
+    void muestraLaAlertaDeVencimiento() {
+        PlanesWeb.PagosVista v = new PlanesWeb.PagosVista(true, true, "20/12/2026", java.util.List.of(), "El plan pagado vence en 6 días.");
+        String h = PlanesWeb.pagina(Rol.DIRECTOR, ACTUAL, 10, "tok", null, v);
+        assertTrue(h.contains("role='alert'>El plan pagado vence en 6 días."));
+    }
 }

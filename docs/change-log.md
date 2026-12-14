@@ -165,3 +165,4 @@ TiDB no es MySQL al 100 %.
 | v1.9.0 | 2026-12-10 | Aviso de actualización en el ejecutable: detecta en GitHub una versión más nueva y ofrece descargarla, ver novedades u omitirla (ver `docs/ACTUALIZACIONES.md`). |
 | v1.10.0 | 2026-12-13 | Planes a US$ 30 / 70 / 100 al mes y modo sin internet con base local en el ejecutable (ver `docs/MODO_SIN_INTERNET.md`). |
 | v1.11.0 | 2026-12-14 | Pago del plan con PayPal (1 o 12 meses), con comprobación de orden, monto y persona; historial y «Pagado hasta» (ver `docs/PAGOS.md`). |
+| v1.11.1 | 2026-12-14 | Aviso de vencimiento del plan pagado (7 días antes y vencido) en el inicio y en Planes, solo informativo (ver `docs/PAGOS.md`). |

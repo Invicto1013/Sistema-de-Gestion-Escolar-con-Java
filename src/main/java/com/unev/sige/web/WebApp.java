@@ -632,7 +632,7 @@ public final class WebApp {
                     +esc(s.user.getRol().name())+"</b></div></article></section><section class='card table-card'><h2>Actividad académica reciente</h2>"
                     +"<div class='table-wrap'><table><thead><tr><th>Fecha</th><th>Estudiante</th><th>Asignatura</th><th>Período</th></tr></thead><tbody>"
                     +rows+"</tbody></table></div></section>";
-            return shell("Resumen académico", body, true, s.user.getNombreCompleto());
+            return shell("Resumen académico", avisoVencimientoInicio(s) + body, true, s.user.getNombreCompleto());
         } catch (SQLException e) {
             return shell("Resumen académico", alert("No se pudieron cargar los datos. Verifica la conexión con MySQL."), true, s.user.getNombreCompleto());
         }
@@ -2736,12 +2736,25 @@ public final class WebApp {
         catch(SQLException e){mensaje=SuscripcionDAO.tablaFaltante(e)?"El plan aún no está activado: ejecuta sql/fase_planes_servicio.sql en la base de datos.":"No se pudo consultar el plan. Inténtalo de nuevo.";}
         return shell("Planes de servicio",PlanesWeb.pagina(s.user.getRol(),actual,usuarios,s.csrf,mensaje,pagosVista()),true,s.user.getNombreCompleto());
     }
+    /** Aviso de vencimiento del plan pagado; null si no hay pagos, está al día o no se pudo consultar. */
+    private static String alertaVencimiento(){
+        if(!com.unev.sige.data.PayPalCliente.configurado())return null;
+        try{
+            com.unev.sige.model.VencimientoPlan v=com.unev.sige.model.VencimientoPlan.evaluar(new com.unev.sige.data.PagoDAO().pagadoHasta().orElse(null),java.time.LocalDate.now());
+            return v.requiereAviso()?v.mensaje():null;
+        }catch(SQLException e){return null;}
+    }
+    private static String avisoVencimientoInicio(WebSession s){
+        if(s.user==null||!com.unev.sige.model.CatalogoPlanes.puedeVer(s.user.getRol()))return "";
+        String a=alertaVencimiento();
+        return a==null?"":"<section class='card plan-aviso' role='alert'>"+esc(a)+" <a href='/planes'>Ver planes</a></section>";
+    }
     private static PlanesWeb.PagosVista pagosVista(){
         if(!com.unev.sige.data.PayPalCliente.configurado())return PlanesWeb.PagosVista.NINGUNO;
         String hasta=null;java.util.List<com.unev.sige.model.PagoRegistro> recientes=java.util.List.of();
         try{com.unev.sige.data.PagoDAO dao=new com.unev.sige.data.PagoDAO();hasta=dao.pagadoHasta().map(com.unev.sige.data.PagoDAO::fecha).orElse(null);recientes=dao.recientes(5);}
         catch(SQLException e){/* sin la tabla de pagos todavía: se muestran los botones sin historial */}
-        return new PlanesWeb.PagosVista(true,com.unev.sige.data.PayPalCliente.enVivo(),hasta,recientes);
+        return new PlanesWeb.PagosVista(true,com.unev.sige.data.PayPalCliente.enVivo(),hasta,recientes,alertaVencimiento());
     }
     private static void iniciarPago(HttpExchange x,WebSession s,Map<String,String> form)throws IOException{
         if(s.user==null||!com.unev.sige.model.CatalogoPlanes.puedeCambiar(s.user.getRol())){page(x,s,errorPage("Solo la administración puede pagar o cambiar el plan."));return;}
