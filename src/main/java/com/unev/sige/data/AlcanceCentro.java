@@ -69,4 +69,44 @@ public final class AlcanceCentro {
         return " AND COALESCE((SELECT uc.id_centro FROM usuario_centro uc WHERE uc.id_usuario = " + columnaIdUsuario
                 + "), (SELECT pc.id_centro FROM centros_educativos pc WHERE pc.codigo = 'PRINCIPAL')) = " + centro.intValue() + " ";
     }
+
+    /** True si la persona (id de usuario) cae dentro del alcance actual; siempre true sin alcance. */
+    public static boolean permite(java.sql.Connection conn, int idUsuario) throws SQLException {
+        Integer centro = actual();
+        if (centro == null) {
+            return true;
+        }
+        String sql = "SELECT 1 FROM usuarios WHERE id_usuario = ? " + filtro("usuarios.id_usuario");
+        try (var ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            try (var rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** Lanza si la persona pertenece a otro centro: protege las escrituras por id. */
+    public static void exigir(java.sql.Connection conn, int idUsuario) throws SQLException, PermisoDenegadoException {
+        if (!permite(conn, idUsuario)) {
+            throw new PermisoDenegadoException("Esa persona pertenece a otro centro educativo.");
+        }
+    }
+
+    /** Como {@link #exigir} para una sección: pertenece al centro de su profesor (sin profesor, no se restringe). */
+    public static void exigirSeccion(java.sql.Connection conn, int idSeccion) throws SQLException, PermisoDenegadoException {
+        if (actual() == null) {
+            return;
+        }
+        try (var ps = conn.prepareStatement("SELECT id_profesor FROM secciones WHERE id_seccion = ?")) {
+            ps.setInt(1, idSeccion);
+            try (var rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    int p = rs.getInt(1);
+                    if (!rs.wasNull()) {
+                        exigir(conn, p);
+                    }
+                }
+            }
+        }
+    }
 }

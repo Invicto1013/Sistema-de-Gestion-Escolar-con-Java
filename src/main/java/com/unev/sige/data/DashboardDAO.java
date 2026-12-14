@@ -95,12 +95,13 @@ public final class DashboardDAO {
     }
 
     private static Alcance alcance(Rol rol) {
+        String extra=AlcanceCentro.filtro("i.id_estudiante");
         return switch(rol) {
-            case ADMIN, DIRECTOR, SECRETARIA -> new Alcance("","",false);
-            case PROFESOR -> new Alcance(""," WHERE s.id_profesor=?",true);
-            case ESTUDIANTE -> new Alcance(""," WHERE i.id_estudiante=?",true);
+            case ADMIN, DIRECTOR, SECRETARIA -> new Alcance("",extra.isEmpty()?"":" WHERE 1=1"+extra,false);
+            case PROFESOR -> new Alcance(""," WHERE s.id_profesor=?"+extra,true);
+            case ESTUDIANTE -> new Alcance(""," WHERE i.id_estudiante=?"+extra,true);
             case PADRE -> new Alcance("JOIN estudiante_padre ep ON ep.id_estudiante=i.id_estudiante JOIN padres pa ON pa.id_padre=ep.id_padre",
-                    " WHERE pa.id_usuario=?",true);
+                    " WHERE pa.id_usuario=?"+extra,true);
         };
     }
     private void bind(PreparedStatement p,Alcance a,int id) throws SQLException {if(a.parametro())p.setInt(1,id);}

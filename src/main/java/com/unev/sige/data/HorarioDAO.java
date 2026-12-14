@@ -120,6 +120,13 @@ public class HorarioDAO {
         String sql = "INSERT INTO horarios_secciones (id_seccion, dia_semana, hora_inicio, hora_fin, aula) "
                 + "VALUES (?, ?, ?, ?, ?)";
 
+        try (Connection conn = ConexionBD.obtener()) {
+            try {
+                AlcanceCentro.exigirSeccion(conn, h.getIdSeccion());
+            } catch (PermisoDenegadoException e) {
+                throw new SQLException(e.getMessage(), e);
+            }
+        }
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, h.getIdSeccion());
