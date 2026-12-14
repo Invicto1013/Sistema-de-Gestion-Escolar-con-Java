@@ -7,4 +7,4 @@ Suscripción del software por centro: **Esencial** (hasta 150 usuarios), **Está
 - Los límites son **informativos**: no bloquean el acceso. La pantalla muestra uso, barra de progreso y aviso «Cerca del límite» (≥ 90 %) o «Excede el límite».
 - Roles: ADMIN ve y cambia el plan; DIRECTOR solo consulta. Web: `/planes`. Escritorio: «Planes de servicio».
 - Activación: ejecutar `sql/fase_planes_servicio.sql` (idempotente; siembra «Estándar» solo si la tabla está vacía). Sin la tabla, la pantalla muestra el catálogo y un aviso.
-- No incluye cobro en línea ni facturación: es el registro del plan y su uso.
+- El cobro en línea con PayPal es opcional y se describe en `docs/PAGOS.md`; no incluye facturación fiscal.
