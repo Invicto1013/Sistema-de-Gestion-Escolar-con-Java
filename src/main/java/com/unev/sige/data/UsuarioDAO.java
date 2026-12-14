@@ -163,7 +163,7 @@ public class UsuarioDAO {
     public int contarPendientes() throws SQLException {
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(
-                     "SELECT COUNT(*) FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1" + AlcanceCentro.filtro("id_usuario"));
+                     "SELECT COUNT(*) FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1" + AlcanceCentro.filtro("usuarios.id_usuario"));
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 0;
         }
@@ -173,7 +173,7 @@ public class UsuarioDAO {
         Set<Integer> ids = new LinkedHashSet<>();
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(
-                     "SELECT id_usuario FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1" + AlcanceCentro.filtro("id_usuario"));
+                     "SELECT id_usuario FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1" + AlcanceCentro.filtro("usuarios.id_usuario"));
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ids.add(rs.getInt(1));
@@ -370,7 +370,7 @@ public class UsuarioDAO {
      * ni el hash de la contrasena.
      */
     public List<Usuario> listarTodos() throws SQLException {
-        String sql = "SELECT id_usuario, nombre, apellido, correo, rol, activo FROM usuarios WHERE 1=1" + AlcanceCentro.filtro("id_usuario") + " ORDER BY id_usuario";
+        String sql = "SELECT id_usuario, nombre, apellido, correo, rol, activo FROM usuarios WHERE 1=1" + AlcanceCentro.filtro("usuarios.id_usuario") + " ORDER BY id_usuario";
         List<Usuario> lista = new ArrayList<>();
 
         try (Connection conn = ConexionBD.obtener();
@@ -395,7 +395,7 @@ public class UsuarioDAO {
     /** Búsqueda administrativa parametrizada por texto, rol y estado de la cuenta. */
     public List<Usuario> buscarTodos(String texto, String rol, String estado) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT id_usuario,nombre,apellido,correo,rol,activo FROM usuarios WHERE 1=1");
-        sql.append(AlcanceCentro.filtro("id_usuario"));
+        sql.append(AlcanceCentro.filtro("usuarios.id_usuario"));
         List<Object> params = new ArrayList<>();
         if (texto != null && !texto.isBlank()) {
             sql.append(" AND (nombre LIKE ? OR apellido LIKE ? OR correo LIKE ? OR CONCAT(nombre,' ',apellido) LIKE ?)");
