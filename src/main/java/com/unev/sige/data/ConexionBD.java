@@ -162,6 +162,7 @@ public final class ConexionBD {
     }
 
     private static HikariDataSource crearPool() throws SQLException {
+        com.unev.sige.model.ZonaVisual.sinConversion(modoLocal());
         if (modoLocal()) {
             return crearPoolLocal();
         }

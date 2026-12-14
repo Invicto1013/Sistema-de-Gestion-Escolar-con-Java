@@ -225,6 +225,8 @@ public final class WebApp {
                     case "/carnet-personal" -> sendStaffCard(x, s, x.getRequestURI().getRawQuery());
                     case "/2fa" -> page(x, s, mfaPage(s, null));
                     case "/planes" -> page(x, s, planesPage(s, null));
+                    case "/planes-pago-retorno" -> retornoPago(x, s, x.getRequestURI().getRawQuery());
+                    case "/planes-pago-cancelado" -> page(x, s, planesPage(s, "Pago cancelado: no se cobró nada."));
                     case "/centros" -> page(x, s, centrosPage(s, null));
                     case "/personal-carnets" -> page(x, s, staffCardsPage(s));
                     case "/herramientas" -> page(x, s, herramientasPage(s, queryValue(x.getRequestURI().getRawQuery(), "abrir")));
@@ -255,6 +257,7 @@ public final class WebApp {
                 case "/herramienta" -> runHerramienta(x, s, form);
                 case "/herramientas-registro-eliminar" -> deleteRegistro(x, s, form);
                 case "/planes" -> cambiarPlan(x, s, form);
+                case "/planes-pagar" -> iniciarPago(x, s, form);
                 case "/centros" -> crearCentro(x, s, form);
                 case "/centros-estado" -> estadoCentro(x, s, form);
                 case "/centros-asignar" -> asignarCentro(x, s, form);
@@ -2731,7 +2734,54 @@ public final class WebApp {
         com.unev.sige.model.SuscripcionCentro actual=null;int usuarios=-1;String mensaje=aviso;
         try{SuscripcionDAO dao=new SuscripcionDAO();actual=dao.actual().orElse(null);usuarios=dao.usuariosActivos();}
         catch(SQLException e){mensaje=SuscripcionDAO.tablaFaltante(e)?"El plan aún no está activado: ejecuta sql/fase_planes_servicio.sql en la base de datos.":"No se pudo consultar el plan. Inténtalo de nuevo.";}
-        return shell("Planes de servicio",PlanesWeb.pagina(s.user.getRol(),actual,usuarios,s.csrf,mensaje),true,s.user.getNombreCompleto());
+        return shell("Planes de servicio",PlanesWeb.pagina(s.user.getRol(),actual,usuarios,s.csrf,mensaje,pagosVista()),true,s.user.getNombreCompleto());
+    }
+    private static PlanesWeb.PagosVista pagosVista(){
+        if(!com.unev.sige.data.PayPalCliente.configurado())return PlanesWeb.PagosVista.NINGUNO;
+        String hasta=null;java.util.List<com.unev.sige.model.PagoRegistro> recientes=java.util.List.of();
+        try{com.unev.sige.data.PagoDAO dao=new com.unev.sige.data.PagoDAO();hasta=dao.pagadoHasta().map(com.unev.sige.data.PagoDAO::fecha).orElse(null);recientes=dao.recientes(5);}
+        catch(SQLException e){/* sin la tabla de pagos todavía: se muestran los botones sin historial */}
+        return new PlanesWeb.PagosVista(true,com.unev.sige.data.PayPalCliente.enVivo(),hasta,recientes);
+    }
+    private static void iniciarPago(HttpExchange x,WebSession s,Map<String,String> form)throws IOException{
+        if(s.user==null||!com.unev.sige.model.CatalogoPlanes.puedeCambiar(s.user.getRol())){page(x,s,errorPage("Solo la administración puede pagar o cambiar el plan."));return;}
+        if(!com.unev.sige.data.PayPalCliente.configurado()){page(x,s,planesPage(s,"Los pagos en línea aún no están configurados."));return;}
+        String base=AccesoQr.urlBase(env("SIGE_URL_PUBLICA",""),x.getRequestHeaders().getFirst("Host"),esHttps(x));
+        if(base==null){page(x,s,planesPage(s,"No se pudo determinar la dirección pública del sistema (define SIGE_URL_PUBLICA)."));return;}
+        String destino=null,aviso=null;
+        try{
+            com.unev.sige.model.PagoPlan pago=com.unev.sige.model.PagoPlan.de(form.getOrDefault("plan",""),form.getOrDefault("meses","1"));
+            com.unev.sige.data.PayPalJson.Orden o=new com.unev.sige.data.PayPalCliente().crearOrden(pago,"SIGE-"+java.util.UUID.randomUUID(),base+"/planes-pago-retorno",base+"/planes-pago-cancelado");
+            new com.unev.sige.data.PagoDAO().registrarOrden(o.id(),pago,s.user.getId());
+            destino=o.urlAprobacion();
+        }catch(IllegalArgumentException e){aviso=e.getMessage();}
+        catch(IOException e){java.util.logging.Logger.getLogger("SIGE").log(java.util.logging.Level.WARNING,"PayPal crearOrden: "+e.getMessage());aviso="No se pudo iniciar el pago con PayPal. Inténtalo de nuevo.";}
+        catch(SQLException e){avisoErrorRegistro(e,"iniciarPago");aviso=SuscripcionDAO.tablaFaltante(e)?"Los pagos aún no están activados: ejecuta sql/fase_pagos.sql en la base de datos.":"No se pudo registrar el pago.";}
+        if(destino!=null)redirect(x,destino);else page(x,s,planesPage(s,aviso));
+    }
+    private static void retornoPago(HttpExchange x,WebSession s,String query)throws IOException{
+        if(s.user==null||!com.unev.sige.model.CatalogoPlanes.puedeCambiar(s.user.getRol())){page(x,s,errorPage("Solo la administración puede confirmar pagos."));return;}
+        String orden=queryValue(query,"token");
+        String aviso;
+        if(orden==null||!orden.matches("[A-Za-z0-9_-]{5,64}"))aviso="No se recibió una orden de pago válida.";
+        else{
+            try{
+                com.unev.sige.data.PagoDAO dao=new com.unev.sige.data.PagoDAO();
+                if(dao.yaCompletada(orden,s.user.getId()))aviso="Ese pago ya estaba registrado.";
+                else{
+                    com.unev.sige.data.PayPalJson.Captura cap=new com.unev.sige.data.PayPalCliente().capturar(orden);
+                    aviso=switch(dao.completar(orden,s.user.getId(),cap)){
+                        case COMPLETADO->"Pago recibido. El plan quedó activo. ¡Gracias!";
+                        case YA_PROCESADO->"Ese pago ya estaba registrado.";
+                        case NO_COMPLETADO->"PayPal aún no confirma el pago. Si se te cobró, no lo repitas: revisa en unos minutos.";
+                        case MONTO_NO_COINCIDE->"El monto cobrado no coincide con la orden; el plan no se cambió. Contacta al soporte.";
+                        case NO_ENCONTRADO->"No se encontró esa orden de pago.";
+                    };
+                }
+            }catch(IOException e){java.util.logging.Logger.getLogger("SIGE").log(java.util.logging.Level.WARNING,"PayPal capturar: "+e.getMessage());aviso="No se pudo confirmar el pago con PayPal. Si se te cobró, no lo repitas: revisa en unos minutos.";}
+            catch(SQLException e){avisoErrorRegistro(e,"retornoPago");aviso="No se pudo guardar el pago. Si se te cobró, contacta al soporte.";}
+        }
+        page(x,s,planesPage(s,aviso));
     }
     private static void cambiarPlan(HttpExchange x,WebSession s,Map<String,String> form)throws IOException{
         if(s.user==null||!com.unev.sige.model.CatalogoPlanes.puedeCambiar(s.user.getRol())){page(x,s,errorPage("Solo la administración puede cambiar el plan."));return;}

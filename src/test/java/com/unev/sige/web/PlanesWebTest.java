@@ -50,4 +50,33 @@ class PlanesWebTest {
         assertTrue(h.contains("<span>US$</span> 70"));
         assertFalse(h.contains("RD$"));
     }
+
+    @Test
+    void conPagosActivosElAdminVeElBotonDePayPalYLosMeses() {
+        PlanesWeb.PagosVista v = new PlanesWeb.PagosVista(true, false, "13/01/2027",
+                java.util.List.of(new com.unev.sige.model.PagoRegistro("ESTANDAR", 1, "70.00", "COMPLETADO", "13/12/2026 16:00")));
+        String h = PlanesWeb.pagina(Rol.ADMIN, ACTUAL, 120, "tok", null, v);
+        assertTrue(h.contains("action='/planes-pagar'"));
+        assertTrue(h.contains("name='meses'"));
+        assertTrue(h.contains("1 mes · US$ 70"));
+        assertTrue(h.contains("12 meses · US$ 840"));
+        assertTrue(h.contains("Renovar con PayPal"));
+        assertTrue(h.contains("modo de <strong>prueba</strong>"));
+        assertTrue(h.contains("Pagado hasta el <strong>13/01/2027</strong>"));
+        assertTrue(h.contains("Pagos recientes"));
+        assertFalse(h.contains("action='/planes'"), "con pagos activos el cambio pasa por el pago");
+    }
+
+    @Test
+    void sinPagosActivosNoHayBotonDePayPal() {
+        String h = PlanesWeb.pagina(Rol.ADMIN, ACTUAL, 120, "tok", null);
+        assertFalse(h.contains("/planes-pagar"));
+    }
+
+    @Test
+    void direccionNoVeBotonesDePago() {
+        String h = PlanesWeb.pagina(Rol.DIRECTOR, ACTUAL, 10, "tok", null, new PlanesWeb.PagosVista(true, true, null, java.util.List.of()));
+        assertFalse(h.contains("/planes-pagar"));
+        assertFalse(h.contains("modo de <strong>prueba</strong>"));
+    }
 }
