@@ -114,4 +114,50 @@ class AlcanceCentroTest {
         assertTrue(AlcanceCentro.filtro("u.id_usuario").contains("= 7"));
         assertTrue(AlcanceCentro.filtro("u.id_usuario").contains("u.id_usuario"));
     }
+
+    private static int principal() throws Exception {
+        try (Connection c = ConexionBD.obtener(); Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT id_centro FROM centros_educativos WHERE codigo = 'PRINCIPAL'")) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    @Test
+    void elPanelSeParteEntreCentros() throws Exception {
+        long todo = new DashboardDAO().cargar(Rol.DIRECTOR, 1).indicadores().inscripciones();
+        AlcanceCentro.fijarParaHilo(centroB);
+        long b = new DashboardDAO().cargar(Rol.DIRECTOR, 1).indicadores().inscripciones();
+        AlcanceCentro.fijarParaHilo(principal());
+        long p = new DashboardDAO().cargar(Rol.DIRECTOR, 1).indicadores().inscripciones();
+        assertEquals(todo, b + p);
+        AlcanceCentro.fijarParaHilo(centroB);
+        assertNotNull(new DashboardDAO().cargar(Rol.PROFESOR, 2));
+    }
+
+    @Test
+    void laAuditoriaYLosListadosFiltranPorCentro() throws Exception {
+        int todo = new AuditoriaDAO().contar(AuditoriaDAO.Filtro.vacio());
+        AlcanceCentro.fijarParaHilo(centroB);
+        int b = new AuditoriaDAO().contar(AuditoriaDAO.Filtro.vacio());
+        AlcanceCentro.fijarParaHilo(principal());
+        int p = new AuditoriaDAO().contar(AuditoriaDAO.Filtro.vacio());
+        assertEquals(todo, b + p);
+        assertNotNull(new ObservacionConductaDAO().listarTodas());
+        assertNotNull(new AsistenciaDAO().listarPorSeccionYFecha(1, java.time.LocalDate.now()));
+    }
+
+    @Test
+    void noSePuedeActuarSobreUnaPersonaDeOtroCentro() throws Exception {
+        AlcanceCentro.fijarParaHilo(principal());
+        try (Connection c = ConexionBD.obtener()) {
+            assertThrows(PermisoDenegadoException.class, () -> AlcanceCentro.exigir(c, 3));
+            AlcanceCentro.exigir(c, 2);
+        }
+        assertThrows(InscripcionInvalidaException.class, () -> new InscripcionDAO().inscribir(3, 1, "2026-2027", 1));
+        AlcanceCentro.fijarParaHilo(null);
+        try (Connection c = ConexionBD.obtener()) {
+            AlcanceCentro.exigir(c, 3);
+        }
+    }
 }

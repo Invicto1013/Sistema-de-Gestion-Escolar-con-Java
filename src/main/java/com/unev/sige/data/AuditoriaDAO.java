@@ -128,6 +128,10 @@ public class AuditoriaDAO {
     /** Arma el WHERE con marcadores ?; los valores van siempre como parametros, nunca concatenados. */
     private static String condiciones(Filtro f, List<Object> parametros) {
         List<String> partes = new ArrayList<>();
+        String centro = AlcanceCentro.filtro("a.id_usuario");
+        if (!centro.isEmpty()) {
+            partes.add(centro.trim().substring(4).trim());
+        }
         if (f != null) {
             if (f.texto() != null && !f.texto().isBlank()) {
                 String patron = "%" + f.texto().trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";

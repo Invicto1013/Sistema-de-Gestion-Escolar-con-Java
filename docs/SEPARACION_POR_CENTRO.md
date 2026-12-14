@@ -1,4 +1,4 @@
-# Separación de datos por centro (etapa 1)
+# Separación de datos por centro (etapas 1 y 2)
 
 ## Regla
 - **ADMIN** ve todos los centros (es quien administra la plataforma).
@@ -12,6 +12,9 @@
 Directorio de usuarios y búsqueda, solicitudes pendientes y su contador, lista de profesores y de estudiantes, vínculos padre-estudiante, secciones, reporte de inscripciones y boletas entregadas por administración/dirección/secretaría.
 Probado con dos centros en la base local de pruebas (`AlcanceCentroTest`).
 
-## Qué falta (etapa 2)
-Asistencia, conducta, inscripciones, horarios, anuncios, aula virtual, auditoría, panel de inicio (indicadores) y calificaciones por docente; y **escrituras** (que una persona no pueda actuar sobre alguien de otro centro aunque conozca el id). Hasta terminar, **no uses un solo sistema para varios colegios con datos reales**.
+## Etapa 2 (v1.14.0)
+También separados: asistencia por sección y su reporte, conducta (listado general), auditoría, panel de inicio (indicadores) y, en las escrituras, inscribir, registrar conducta y agregar horarios (se rechaza si la persona o la sección es de otro centro, aunque se conozca el id).
+
+## Qué falta
+Anuncios, aula virtual y calificaciones por docente aún no filtran por centro; las lecturas por id (p. ej. un horario concreto) confían en que las pantallas solo ofrecen ids del centro. Antes de usar un solo sistema con varios colegios con datos reales, haz una prueba con dos centros.
 La inscripción pública por defecto cae en el Centro principal; la asignación de centro se hace desde «Centros educativos».

@@ -72,6 +72,12 @@ public class InscripcionDAO {
     public int inscribir(int idEstudiante, int idSeccion, String periodo, int idActor)
             throws SQLException, InscripcionInvalidaException {
         try (Connection conn = ConexionBD.obtener()) {
+            try {
+                AlcanceCentro.exigir(conn, idEstudiante);
+                AlcanceCentro.exigirSeccion(conn, idSeccion);
+            } catch (PermisoDenegadoException e) {
+                throw new InscripcionInvalidaException(e.getMessage());
+            }
             conn.setAutoCommit(false);
             try {
                 int idDetalle = inscribirEnTransaccion(conn, idEstudiante, idSeccion, periodo, idActor);

@@ -25,6 +25,7 @@ public class AsistenciaDAO {
                 JOIN usuarios u ON u.id_usuario = e.id_estudiante
                 LEFT JOIN asistencias a ON a.id_detalle_inscripcion = d.id_detalle_inscripcion AND a.fecha = ?
                 WHERE d.id_seccion = ?
+                """ + AlcanceCentro.filtro("e.id_estudiante") + """
                 ORDER BY u.apellido, u.nombre
                 """;
         List<FilaAsistencia> filas = new ArrayList<>();
@@ -56,6 +57,7 @@ public class AsistenciaDAO {
                 JOIN usuarios u ON u.id_usuario=e.id_estudiante
                 JOIN secciones s ON s.id_seccion=d.id_seccion
                 WHERE s.id_seccion=? AND x.fecha BETWEEN ? AND ? AND (?=1 OR s.id_profesor=?)
+                """ + AlcanceCentro.filtro("e.id_estudiante") + """
                 ORDER BY x.fecha DESC,u.apellido,u.nombre LIMIT 5001
                 """;
         List<FilaAsistencia> filas=new ArrayList<>();

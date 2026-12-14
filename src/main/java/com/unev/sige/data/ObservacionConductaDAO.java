@@ -79,6 +79,7 @@ public class ObservacionConductaDAO {
                 + "JOIN usuarios up ON up.id_usuario = o.id_profesor "
                 + "LEFT JOIN secciones s ON s.id_seccion = o.id_seccion "
                 + "LEFT JOIN asignaturas a ON a.id_asignatura = s.id_asignatura "
+                + "WHERE 1 = 1 " + AlcanceCentro.filtro("o.id_estudiante")
                 + "ORDER BY o.fecha DESC LIMIT 200";
 
         List<ObservacionConducta> lista = new ArrayList<>();
@@ -96,6 +97,13 @@ public class ObservacionConductaDAO {
         String sql = "INSERT INTO observaciones_conducta (id_estudiante, id_profesor, id_seccion, tipo, titulo, descripcion) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
+        try (Connection conn = ConexionBD.obtener()) {
+            try {
+                AlcanceCentro.exigir(conn, o.getIdEstudiante());
+            } catch (PermisoDenegadoException e) {
+                throw new SQLException(e.getMessage(), e);
+            }
+        }
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, o.getIdEstudiante());
