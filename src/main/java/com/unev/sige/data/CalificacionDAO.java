@@ -77,7 +77,8 @@ public class CalificacionDAO {
         List<NotaEstudiante> lista = new ArrayList<>();
 
         try (Connection conn = ConexionBD.obtener();
-             PreparedStatement ps = conn.prepareStatement(SQL_LISTAR_POR_SECCION)) {
+             PreparedStatement ps = conn.prepareStatement(
+                     SQL_LISTAR_POR_SECCION.replace("ORDER BY", AlcanceCentro.filtro("e.id_estudiante") + " ORDER BY"))) {
             ps.setInt(1, idSeccion);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -151,6 +152,15 @@ public class CalificacionDAO {
         calificacion.recalcular();
 
         try (Connection conn = ConexionBD.obtener()) {
+            try (PreparedStatement q = conn.prepareStatement("SELECT i.id_estudiante FROM detalle_inscripciones d "
+                    + "JOIN inscripciones i ON i.id_inscripcion = d.id_inscripcion WHERE d.id_detalle_inscripcion = ?")) {
+                q.setInt(1, calificacion.getIdDetalleInscripcion());
+                try (ResultSet r = q.executeQuery()) {
+                    if (r.next()) {
+                        AlcanceCentro.exigir(conn, r.getInt(1));
+                    }
+                }
+            }
             conn.setAutoCommit(false);
             try {
                 guardarEnTransaccion(conn, calificacion, idActor, modo, motivo);

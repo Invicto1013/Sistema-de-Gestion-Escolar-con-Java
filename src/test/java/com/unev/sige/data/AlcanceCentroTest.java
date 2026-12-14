@@ -160,4 +160,18 @@ class AlcanceCentroTest {
             AlcanceCentro.exigir(c, 3);
         }
     }
+
+    @Test
+    void losAnunciosSeParteEntreCentros() throws Exception {
+        int todo = new AnuncioDAO().listarTodos().size();
+        AlcanceCentro.fijarParaHilo(centroB);
+        int b = new AnuncioDAO().listarTodos().size();
+        assertNotNull(new AnuncioDAO().listarParaUsuario(Rol.ESTUDIANTE));
+        new AnuncioDAO().cambiarEstado(-1, true);
+        new AnuncioDAO().eliminar(-1);
+        AlcanceCentro.fijarParaHilo(principal());
+        int p = new AnuncioDAO().listarTodos().size();
+        assertEquals(todo, b + p);
+        assertNotNull(new CalificacionDAO().listarPorSeccion(1));
+    }
 }

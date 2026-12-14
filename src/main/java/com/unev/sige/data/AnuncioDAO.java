@@ -24,6 +24,7 @@ public class AnuncioDAO {
                 + "FROM anuncios_escolares a "
                 + "JOIN usuarios u ON u.id_usuario = a.id_autor "
                 + "WHERE a.activo = 1 AND (a.destinatarios = 'TODOS' OR a.destinatarios = ? OR ? IN ('ADMIN','DIRECTOR','SECRETARIA')) "
+                + AlcanceCentro.filtro("a.id_autor")
                 + "ORDER BY CASE a.prioridad WHEN 'URGENTE' THEN 1 WHEN 'IMPORTANTE' THEN 2 ELSE 3 END, "
                 + "a.fecha_publicacion DESC LIMIT 50";
 
@@ -53,6 +54,7 @@ public class AnuncioDAO {
                 + "a.destinatarios, a.prioridad, a.fecha_publicacion, a.activo "
                 + "FROM anuncios_escolares a "
                 + "JOIN usuarios u ON u.id_usuario = a.id_autor "
+                + "WHERE 1 = 1 " + AlcanceCentro.filtro("a.id_autor")
                 + "ORDER BY a.fecha_publicacion DESC LIMIT 100";
 
         List<Anuncio> lista = new ArrayList<>();
@@ -92,7 +94,8 @@ public class AnuncioDAO {
     }
 
     public void eliminar(int id) throws SQLException {
-        String sql = "DELETE FROM anuncios_escolares WHERE id_anuncio = ?";
+        String sql = "DELETE FROM anuncios_escolares WHERE id_anuncio = ? "
+                + AlcanceCentro.filtro("anuncios_escolares.id_autor");
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -101,7 +104,8 @@ public class AnuncioDAO {
     }
 
     public void cambiarEstado(int id, boolean activo) throws SQLException {
-        String sql = "UPDATE anuncios_escolares SET activo = ? WHERE id_anuncio = ?";
+        String sql = "UPDATE anuncios_escolares SET activo = ? WHERE id_anuncio = ? "
+                + AlcanceCentro.filtro("anuncios_escolares.id_autor");
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setBoolean(1, activo);
