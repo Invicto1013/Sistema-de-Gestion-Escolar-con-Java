@@ -39,6 +39,10 @@ public class PayPalCliente {
     }
 
     private static String base() {
+        String prueba = System.getProperty("sige.paypal.base"); // solo pruebas automáticas (servidor simulado)
+        if (prueba != null && !prueba.isBlank()) {
+            return prueba.strip();
+        }
         return enVivo() ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
     }
 
