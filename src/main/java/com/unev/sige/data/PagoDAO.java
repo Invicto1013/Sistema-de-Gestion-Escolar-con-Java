@@ -91,7 +91,7 @@ public class PagoDAO {
                         ps.executeUpdate();
                     }
                     AuditoriaDAO.registrar(c, idUsuario, "PAGO_PLAN", "pago", orden,
-                            "El monto o la moneda cobrados no coinciden con la orden.", null, "ERROR");
+                            "El monto o la moneda cobrados no coinciden con la orden.", null, "DENEGADO");
                     c.commit();
                     return Resultado.MONTO_NO_COINCIDE;
                 }
