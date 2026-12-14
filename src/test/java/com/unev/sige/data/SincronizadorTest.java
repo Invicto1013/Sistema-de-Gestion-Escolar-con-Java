@@ -68,8 +68,8 @@ class SincronizadorTest {
         assertTrue(Sincronizador.tieneBase(local));
         assertEquals(0, Sincronizador.pendientes(local));
         // un alta local no choca con los ids copiados
-        ejecutar(local, "INSERT INTO asignaturas (codigo, nombre, creditos) VALUES ('LOC-1', 'Local', 3)");
-        assertEquals(1, contar(local, "SELECT COUNT(*) FROM asignaturas WHERE codigo = 'LOC-1'"));
+        ejecutar(local, "INSERT INTO asignaturas (codigo_asignatura, nombre, creditos) VALUES ('LOC-1', 'Local', 3)");
+        assertEquals(1, contar(local, "SELECT COUNT(*) FROM asignaturas WHERE codigo_asignatura = 'LOC-1'"));
     }
 
     @Test
@@ -112,7 +112,7 @@ class SincronizadorTest {
 
     @Test
     void unaNotaDeUnPeriodoCerradoEnLaNubeNoSeEnvia() throws Exception {
-        ejecutar(nube, "INSERT INTO periodos_lectivos (nombre, estado) VALUES ('2026-1', 'CERRADO')");
+        ejecutar(nube, "MERGE INTO periodos_lectivos (nombre, estado) KEY (nombre) VALUES ('2026-1', 'CERRADO')");
         ejecutar(local, "UPDATE calificaciones SET nota_final = 55 WHERE id_detalle_inscripcion = 2");
         Sincronizador.ResultadoSubida r = Sincronizador.subir(nube, local);
         assertEquals(0, r.enviados());
