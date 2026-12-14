@@ -15,6 +15,9 @@ Probado con dos centros en la base local de pruebas (`AlcanceCentroTest`).
 ## Etapa 2 (v1.14.0)
 También separados: asistencia por sección y su reporte, conducta (listado general), auditoría, panel de inicio (indicadores) y, en las escrituras, inscribir, registrar conducta y agregar horarios (se rechaza si la persona o la sección es de otro centro, aunque se conozca el id).
 
+## Etapa 3 (v1.14.1)
+Anuncios (listado, borrar y activar/desactivar por el centro del autor) y calificaciones (listado por sección y guardado de notas) también se limitan al centro. El aula virtual ya queda acotada por profesor/estudiante, y las inscripciones están protegidas desde la etapa 2.
+
 ## Qué falta
-Anuncios, aula virtual y calificaciones por docente aún no filtran por centro; las lecturas por id (p. ej. un horario concreto) confían en que las pantallas solo ofrecen ids del centro. Antes de usar un solo sistema con varios colegios con datos reales, haz una prueba con dos centros.
+Las lecturas por id sueltas (p. ej. un horario concreto) confían en que las pantallas solo ofrecen ids del centro. Antes de usar un solo sistema con varios colegios con datos reales, haz una prueba con dos centros.
 La inscripción pública por defecto cae en el Centro principal; la asignación de centro se hace desde «Centros educativos».
