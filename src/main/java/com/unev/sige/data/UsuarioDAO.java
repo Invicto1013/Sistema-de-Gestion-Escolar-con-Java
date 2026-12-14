@@ -163,7 +163,7 @@ public class UsuarioDAO {
     public int contarPendientes() throws SQLException {
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(
-                     "SELECT COUNT(*) FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1");
+                     "SELECT COUNT(*) FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1" + AlcanceCentro.filtro("id_usuario"));
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 0;
         }
@@ -173,7 +173,7 @@ public class UsuarioDAO {
         Set<Integer> ids = new LinkedHashSet<>();
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(
-                     "SELECT id_usuario FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1");
+                     "SELECT id_usuario FROM usuarios WHERE activo = 0 AND pendiente_aprobacion = 1" + AlcanceCentro.filtro("id_usuario"));
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ids.add(rs.getInt(1));
@@ -187,7 +187,7 @@ public class UsuarioDAO {
                 + "pa.telefono_contacto, pa.ocupacion FROM usuarios u "
                 + "LEFT JOIN estudiantes e ON e.id_estudiante = u.id_usuario "
                 + "LEFT JOIN padres pa ON pa.id_usuario = u.id_usuario "
-                + "WHERE u.activo = 0 AND u.pendiente_aprobacion = 1 ORDER BY u.id_usuario";
+                + "WHERE u.activo = 0 AND u.pendiente_aprobacion = 1" + AlcanceCentro.filtro("u.id_usuario") + " ORDER BY u.id_usuario";
         List<Solicitud> lista = new ArrayList<>();
         try (Connection conn = ConexionBD.obtener();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -370,7 +370,7 @@ public class UsuarioDAO {
      * ni el hash de la contrasena.
      */
     public List<Usuario> listarTodos() throws SQLException {
-        String sql = "SELECT id_usuario, nombre, apellido, correo, rol, activo FROM usuarios ORDER BY id_usuario";
+        String sql = "SELECT id_usuario, nombre, apellido, correo, rol, activo FROM usuarios WHERE 1=1" + AlcanceCentro.filtro("id_usuario") + " ORDER BY id_usuario";
         List<Usuario> lista = new ArrayList<>();
 
         try (Connection conn = ConexionBD.obtener();
@@ -395,6 +395,7 @@ public class UsuarioDAO {
     /** Búsqueda administrativa parametrizada por texto, rol y estado de la cuenta. */
     public List<Usuario> buscarTodos(String texto, String rol, String estado) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT id_usuario,nombre,apellido,correo,rol,activo FROM usuarios WHERE 1=1");
+        sql.append(AlcanceCentro.filtro("id_usuario"));
         List<Object> params = new ArrayList<>();
         if (texto != null && !texto.isBlank()) {
             sql.append(" AND (nombre LIKE ? OR apellido LIKE ? OR correo LIKE ? OR CONCAT(nombre,' ',apellido) LIKE ?)");
@@ -428,6 +429,8 @@ public class UsuarioDAO {
                 SELECT u.id_usuario, u.nombre, u.apellido, u.correo, p.codigo_profesor, p.especialidad
                 FROM profesores p
                 JOIN usuarios u ON u.id_usuario = p.id_profesor
+                WHERE 1=1""" + """
+                """ + AlcanceCentro.filtro("u.id_usuario") + """
                 ORDER BY u.apellido, u.nombre
                 """;
         List<Profesor> lista = new ArrayList<>();
@@ -685,6 +688,8 @@ public class UsuarioDAO {
                        e.matricula, e.grado, e.promedio_academico
                 FROM estudiantes e
                 JOIN usuarios u ON u.id_usuario = e.id_estudiante
+                WHERE 1=1""" + """
+                """ + AlcanceCentro.filtro("u.id_usuario") + """
                 ORDER BY u.apellido, u.nombre
                 """;
         List<Estudiante> lista = new ArrayList<>();

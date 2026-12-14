@@ -47,7 +47,7 @@ public class BoletaDAO {
     }
 
     public List<LineaBoleta> listarParaAdministrador(int idEstudiante) throws SQLException {
-        return consultar(SELECT + " WHERE i.id_estudiante = ? ORDER BY i.periodo_lectivo DESC, a.codigo_asignatura",
+        return consultar(SELECT + " WHERE i.id_estudiante = ? " + AlcanceCentro.filtro("i.id_estudiante") + " ORDER BY i.periodo_lectivo DESC, a.codigo_asignatura",
                 idEstudiante);
     }
 

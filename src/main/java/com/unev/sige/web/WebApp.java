@@ -3,6 +3,7 @@ package com.unev.sige.web;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.google.zxing.qrcode.QRCodeWriter;
+import com.unev.sige.data.AlcanceCentro;
 import com.unev.sige.data.Autenticacion2FADAO;
 import com.unev.sige.data.AnuncioDAO;
 import com.unev.sige.data.HerramientaRegistroDAO;
@@ -177,6 +178,7 @@ public final class WebApp {
                 send(x, 200, "application/json; charset=utf-8", InfoVersion.json((System.currentTimeMillis() - ARRANQUE_MS) / 1000)); return; }
             if (path.equals("/robots.txt") && method.equals("GET")) { send(x, 200, "text/plain; charset=utf-8", RobotsTxt.cuerpo()); return; }
             WebSession s = sessionFor(x);
+            AlcanceCentro.fijarParaHilo(AlcanceCentro.paraUsuario(s.user));
             if (method.equals("GET")) {
                 switch (path) {
                     case "/" -> page(x, s, home(s, null));
@@ -310,6 +312,7 @@ public final class WebApp {
             TEMA_REQUEST.remove();
             ESTACION_REQUEST.remove();
             MOVIMIENTO_REQUEST.remove();
+            AlcanceCentro.limpiarHilo();
             x.close();
         }
     }
