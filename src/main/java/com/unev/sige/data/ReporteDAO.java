@@ -51,6 +51,7 @@ public class ReporteDAO {
                      )
                     """;
         };
+        sql += AlcanceCentro.filtro("i.id_estudiante");
         sql += " ORDER BY i.fecha_inscripcion DESC, ue.apellido, ue.nombre, a.codigo_asignatura";
 
         List<LineaReporteInscripcion> filas = new ArrayList<>();

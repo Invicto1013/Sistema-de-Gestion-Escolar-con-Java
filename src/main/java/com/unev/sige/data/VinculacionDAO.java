@@ -18,6 +18,8 @@ public class VinculacionDAO {
                 SELECT u.id_usuario, u.nombre, u.apellido, u.correo, p.id_padre,
                        p.telefono_contacto, p.ocupacion
                 FROM padres p JOIN usuarios u ON u.id_usuario = p.id_usuario
+                WHERE 1=1""" + """
+                """ + AlcanceCentro.filtro("u.id_usuario") + """
                 ORDER BY u.apellido, u.nombre
                 """;
         List<Padre> lista = new ArrayList<>();
@@ -44,6 +46,8 @@ public class VinculacionDAO {
                 JOIN usuarios up ON up.id_usuario = p.id_usuario
                 JOIN estudiantes e ON e.id_estudiante = ep.id_estudiante
                 JOIN usuarios ue ON ue.id_usuario = e.id_estudiante
+                WHERE 1=1""" + """
+                """ + AlcanceCentro.filtro("e.id_estudiante") + """
                 ORDER BY up.apellido, ue.apellido, ue.nombre
                 """;
         List<VinculoPadreEstudiante> lista = new ArrayList<>();

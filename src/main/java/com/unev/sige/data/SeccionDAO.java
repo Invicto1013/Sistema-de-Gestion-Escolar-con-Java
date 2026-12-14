@@ -30,7 +30,7 @@ public class SeccionDAO {
             """;
     private static final String SQL_ORDEN=" ORDER BY a.codigo_asignatura,s.id_seccion";
 
-    public List<Seccion> listarTodas() throws SQLException { return consultar(SQL_BASE+SQL_ORDEN,null); }
+    public List<Seccion> listarTodas() throws SQLException { return consultar(SQL_BASE+" WHERE 1=1"+AlcanceCentro.filtro("COALESCE(s.id_profesor,-1)")+SQL_ORDEN,null); }
     public List<Seccion> listarPorProfesor(int idProfesor) throws SQLException { return consultar(SQL_BASE+" WHERE s.id_profesor=?"+SQL_ORDEN,idProfesor); }
 
     /** Crea una seccion a nombre de un administrador; la creacion y la asignacion de docente quedan auditadas. */

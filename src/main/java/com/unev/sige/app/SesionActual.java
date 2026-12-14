@@ -18,6 +18,7 @@ public final class SesionActual {
     public static void iniciar(Usuario usuarioAutenticado, ControladorSesion sesionRegistrada) {
         usuario = usuarioAutenticado;
         sesion = sesionRegistrada;
+        com.unev.sige.data.AlcanceCentro.fijarGlobal(com.unev.sige.data.AlcanceCentro.paraUsuario(usuarioAutenticado));
     }
 
     public static Usuario getUsuario() {
@@ -38,5 +39,6 @@ public final class SesionActual {
     public static void cerrar() {
         usuario = null;
         sesion = null;
+        com.unev.sige.data.AlcanceCentro.fijarGlobal(null);
     }
 }

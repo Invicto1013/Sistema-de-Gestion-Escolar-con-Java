@@ -167,3 +167,4 @@ TiDB no es MySQL al 100 %.
 | v1.11.0 | 2026-12-14 | Pago del plan con PayPal (1 o 12 meses), con comprobación de orden, monto y persona; historial y «Pagado hasta» (ver `docs/PAGOS.md`). |
 | v1.11.1 | 2026-12-14 | Aviso de vencimiento del plan pagado (7 días antes y vencido) en el inicio y en Planes, solo informativo (ver `docs/PAGOS.md`). |
 | v1.12.0 | 2026-12-14 | Sincronización del modo sin internet: descargar datos de la nube y enviar asistencias y notas con detección de conflictos y período cerrado (ver `docs/MODO_SIN_INTERNET.md`). |
+| v1.13.0 | 2026-12-14 | Separación de datos por centro, etapa 1: usuarios, solicitudes, profesores, estudiantes, vínculos, secciones, reporte de inscripciones y boletas; ADMIN ve todos los centros (ver `docs/SEPARACION_POR_CENTRO.md`). |
