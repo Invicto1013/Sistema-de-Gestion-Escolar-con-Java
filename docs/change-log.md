@@ -169,4 +169,4 @@ TiDB no es MySQL al 100 %.
 | v1.12.0 | 2026-12-14 | Sincronización del modo sin internet: descargar datos de la nube y enviar asistencias y notas con detección de conflictos y período cerrado (ver `docs/MODO_SIN_INTERNET.md`). |
 | v1.13.0 | 2026-12-14 | Separación de datos por centro, etapa 1: usuarios, solicitudes, profesores, estudiantes, vínculos, secciones, reporte de inscripciones y boletas; ADMIN ve todos los centros (ver `docs/SEPARACION_POR_CENTRO.md`). |
 | v1.14.0 | 2026-12-14 | Separación de datos por centro, etapa 2: asistencia, conducta, auditoría, indicadores del panel y protección de escrituras (inscribir, conducta, horarios). |
-| v1.14.1 | 2026-12-14 | Separación por centro, etapa 3: anuncios y calificaciones filtrados por centro; guardado de notas protegido. |\n
+| v1.14.1 | 2026-12-14 | Separación por centro, etapa 3: anuncios y calificaciones filtrados por centro; guardado de notas protegido. |
